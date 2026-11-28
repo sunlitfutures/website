@@ -321,7 +321,7 @@ ${data.email}`;
     if (Math.abs(fig.getBoundingClientRect().height - h) > 1) fig.style.height = `${h}px`;
     W = vw; H = fig.getBoundingClientRect().height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    colL = narrow ? mr.left + pl : mr.left; colR = narrow ? Math.max(W * 0.9, mr.left + pl + 330) : mr.right;
+    colL = narrow ? mr.left + pl : mr.left; colR = narrow ? Math.max(W * 0.94, mr.left + pl + 330) : mr.right;
   }
   function ribbon(x0, y0, x1, y1, h) {
     const p = new Path2D(), m = (x0 + x1) / 2;
@@ -332,12 +332,12 @@ ${data.email}`;
   function layout() {
     const top = H * 0.08, span = H * 0.84;
     // part 2: the dials
-    const sp = span / 4, r = narrow ? Math.min(CALL === "bars" || CALL === "dots" ? Math.min(70, W * 0.13) : 24, sp * (CALL === "bars" || CALL === "dots" ? 2 : 0.38)) : Math.min(32, sp * 0.38, (colR - colL) * 0.06);
+    const sp = span / 4, r = narrow ? Math.min(CALL === "bars" || CALL === "dots" ? Math.min(46, W * 0.095) : 24, sp * (CALL === "bars" || CALL === "dots" ? 2 : 0.38)) : Math.min(32, sp * 0.38, (colR - colL) * 0.06);
     const dcx = narrow ? colL + r + 6 : colL + 32 + r + 6;
     // each dial sits centred in its quarter of the band; its ground line is where wires meet it
     const dials = [0, 1, 2, 3].map(i => ({ cx: dcx, cy: top + sp * i + sp * 0.5 + r * 0.5, r }));
     // part 3: the map
-    const x0 = dcx + r + 6 + (narrow ? 22 : 56), xe = colR - 2, X = [x0, ...[0.26, 0.52, 0.76].map(f => x0 + (xe - x0) * f), xe];
+    const x0 = dcx + r + 6 + (narrow ? 16 : 56), xe = colR - 2, X = [x0, ...[0.26, 0.52, 0.76].map(f => x0 + (xe - x0) * f), xe];
     const gap = narrow ? 10 : 18;
     const total = paths.reduce((t, p) => t + p.w, 0);
     // the flow takes about half the band; the rest is air between the ways
@@ -407,7 +407,7 @@ ${data.email}`;
       for (let q = 0; q <= 4; q++) { const x = d.cx - d.r + d.r * 2 * q / 4; ctx.beginPath(); ctx.moveTo(x, d.cy); ctx.lineTo(x, d.cy + (q % 2 ? 3 : 5)); ctx.strokeStyle = `rgba(${INK},.3)`; ctx.lineWidth = 0.8; ctx.stroke(); } };
     if (CALL === "bars") {
       scale();
-      let x = d.cx - d.r; const w = d.r * 2, hb = Math.min(12, Math.max(6, d.r * 0.32)), y = d.cy - 3 - hb;
+      let x = d.cx - d.r; const w = d.r * 2, hb = Math.min(narrow ? 8 : 12, Math.max(6, d.r * 0.32)), y = d.cy - 3 - hb;
       sh.forEach((v, j) => { const ww = v * w; if (ww > 2) { ctx.fillStyle = j === lit ? ACC : grey(j); ctx.fillRect(x + 0.75, y, ww - 1.5, hb); }
         if (j === lit) { const tg = x + ww / 2; mark[i] = mark[i] === null || fixedT !== null ? tg : mark[i] + (tg - mark[i]) * 0.1; } x += ww; });
       const mx = mark[i] ?? d.cx; ctx.beginPath(); ctx.moveTo(mx - 3.5, y - 7); ctx.lineTo(mx + 3.5, y - 7); ctx.lineTo(mx, y - 2.5); ctx.closePath(); ctx.fillStyle = `rgb(${INK})`; ctx.fill();
