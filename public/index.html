@@ -754,7 +754,7 @@ ${data.email}`;
     }
   }
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
-  let raf = 0, visible = true, last = 0, next = 1.2, nextGlint = 0.4, S = null;
+  let raf = 0, visible = true, next = 1.2, nextGlint = 0.4, S = null;
   const born = performance.now();
   function frame(now) {
     raf = 0; if (!visible || W < 40 || H < 40) return;
@@ -766,7 +766,7 @@ ${data.email}`;
     // between news the odds never sit still: every path breathes a little, and the whole stays one
     let sum = 0; paths.forEach((p, i) => { p.b = p.from + (p.to - p.from) * e; p.w = p.b * (1 + 0.09 * Math.sin(t * 0.7 + i * 1.7)); sum += p.w; });
     paths.forEach(p => p.w /= sum);
-    if (now - last > 1000 / 40) { last = now; S = draw(t); }
+    S = draw(t); // every frame the screen shows (60 or 120 a second); a draw takes about 3 ms
     raf = requestAnimationFrame(frame);
   }
   function start() { size(); if (H < 40 || W < 40 || !(colR > colL)) return; hatch = null; if (fixedT !== null || reduce.matches) { S = draw(fixedT ?? 0); return; } if (!raf) raf = requestAnimationFrame(frame); }
