@@ -341,7 +341,7 @@ ${data.email}`;
     const gap = narrow ? 10 : 18;
     const total = paths.reduce((t, p) => t + p.w, 0);
     // the flow takes about half the band; the rest is air between the ways
-    const k = span * 0.36 / total;
+    const k = span * (narrow ? 0.52 : 0.36) / total;
     const cols = NODES.map((n, c) => {
       const sums = Array(n).fill(0); paths.forEach(p => sums[key(p, c)] += p.w);
       // one rule for every column: split the band into as many equal slots as there are ways, and centre
