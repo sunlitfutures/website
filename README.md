@@ -53,15 +53,17 @@ The script reads a few options from the URL hash, so you can try another look wi
 
 Combine them with `&`, like `http://localhost:8000/#call=rings&end=streams`. Reload after you change the hash. Add `?t=7` to freeze the animation at 7 seconds, which helps with screenshots.
 
-## Suggesting a change
+## Making a change
 
-`main` is what is live. Only admins can push to it. To suggest a change:
+`main` is the live site's code. To change it:
 
-1. Fork this repo (the Fork button on GitHub).
-2. Make a branch in your fork and commit your change.
-3. Open a pull request against `main` here. Add a screenshot at desktop width and at phone width.
+1. Make a branch and commit your change.
+2. Open a pull request against `main`. Add a screenshot at desktop width and at phone width.
+3. Merge it once it looks right.
 
-Before you open it, check the page on a desktop and a phone. The headline and the graphic should fill the first screen with no scrolling, and the browser console should show no errors.
+Before you merge, check the page on a desktop and a phone. The headline and the graphic should fill the first screen with no scrolling, and the browser console should show no errors.
+
+Merging doesn't change the live site. The deploy below does.
 
 ## Going live
 
