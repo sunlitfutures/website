@@ -6,22 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunlit Futures</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Tools for thinking ahead.">
+<meta name="description" content="Thinking clearly about the future.">
 <link rel="canonical" href="https://sunlitfutures.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sunlit Futures">
 <meta property="og:title" content="Sunlit Futures">
-<meta property="og:description" content="Tools for thinking ahead.">
+<meta property="og:description" content="Thinking clearly about the future.">
 <meta property="og:url" content="https://sunlitfutures.com/">
 <meta property="og:image" content="https://sunlitfutures.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sunlit Futures: Tools for thinking ahead, over a map of paths branching through decisions to different endings.">
+<meta property="og:image:alt" content="Sunlit Futures: Thinking clearly about the future, over a map of paths branching through decisions to different endings.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@sunlitfutures">
 <meta name="twitter:title" content="Sunlit Futures">
-<meta name="twitter:description" content="Tools for thinking ahead.">
+<meta name="twitter:description" content="Thinking clearly about the future.">
 <meta name="twitter:image" content="https://sunlitfutures.com/og.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/spec/ebg-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -187,7 +187,7 @@
   </aside>
   <main>
     
-    <h1 id="hl" class="rv" style="--i:1">Tools for thinking ahead</h1>
+    <h1 id="hl" class="rv" style="--i:1">Thinking clearly about the future</h1>
     <div class="btns rv" style="--i:2">
       <a class="btn primary" href="mailto:hello@sunlitfutures.com" data-try>Try it free</a>
       <a class="btn" href="mailto:hello@sunlitfutures.com" data-contact>Contact us</a>
@@ -197,7 +197,6 @@
   <div></div>
 </div>
 
-<footer><div class="base"><span>&copy; 2026 Sunlit Futures PBC</span><span>Questions? <a class="ul" href="mailto:hello@sunlitfutures.com" data-contact>Contact us</a></span></div></footer>
 <dialog class="contact" id="contact" aria-labelledby="contact-title">
   <div class="hd"><span id="contact-title">Contact us</span><button type="button" data-close>Close</button></div>
   <form novalidate>
@@ -363,16 +362,17 @@ ${data.email}`;
     if (!probe) { probe = document.createElement("div"); probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none"; document.body.appendChild(probe); }
     const vh = probe.offsetHeight || innerHeight, gap0 = narrow ? 28 : 32, bottom = narrow ? 20 : 40;
     fig.style.marginTop = `${gap0}px`;
-    const top = fig.getBoundingClientRect().top + scrollY, room = vh - top - bottom;
+    const ft = document.querySelector("footer"), fh = ft ? ft.getBoundingClientRect().height + (parseFloat(getComputedStyle(ft).marginTop) || 0) : 0;
+    const top = fig.getBoundingClientRect().top + scrollY, room = vh - top - bottom - fh;
     ROT = narrow && MOB === "vertical";
-    const lo = narrow ? 300 : 360, hi = narrow ? Math.round(vw * (ROT ? 1.4 : NOCALL() ? 1.1 : 1.55)) : 820;
+    const lo = narrow ? 300 : 360, hi = narrow ? Math.round(vw * (ROT ? 1.4 : NOCALL() ? 1.1 : vw < 600 ? 1.75 : 1.55)) : 820;
     const h = ROT ? Math.min(hi, Math.max(room, Math.round(vw * 1.1))) : Math.max(lo, Math.min(hi, room)), extra = Math.max(0, room - h);
     // on a very tall screen the leftover space is shared above and below, so the graphic sits in the middle of it
     fig.style.marginTop = `${gap0 + Math.round(extra / 2)}px`;
     if (Math.abs(fig.getBoundingClientRect().height - h) > 1) fig.style.height = `${h}px`;
     W = vw; H = fig.getBoundingClientRect().height; cvW = W;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    colL = narrow ? mr.left + pl : mr.left; colR = narrow ? Math.max(W * 0.94, mr.left + pl + 330) : mr.right;
+    colL = narrow ? mr.left + pl : mr.left; colR = narrow ? (vw < 600 ? W * 0.84 : Math.max(W * 0.94, mr.left + pl + 330)) : mr.right;
     if (NOCALL()) colR = W - 44;
     // vertical: lay the map out sideways and turn it a quarter, so it flows down the screen
     if (ROT) { [W, H] = [H, W]; colL = 14; colR = W - 64; }
@@ -432,7 +432,7 @@ ${data.email}`;
   }
   const bez = (c, u) => { const v = 1 - u; return [v * v * v * c[0] + 3 * v * v * u * c[2] + 3 * v * u * u * c[4] + u * u * u * c[6], v * v * v * c[1] + 3 * v * v * u * c[3] + 3 * v * u * u * c[5] + u * u * u * c[7]]; };
   const stroke = (c, col, w) => { ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.bezierCurveTo(c[2], c[3], c[4], c[5], c[6], c[7]); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
-  const MOB = HP.get("m") || "clean", FIT = HP.get("fit") || "small", BAR = HP.get("bar") || "ramp";
+  const MOB = HP.get("m") || "now", FIT = HP.get("fit") || "small", BAR = HP.get("bar") || "ramp";
   const cmp = () => !narrow && W < 1280;
   const PW = () => narrow ? 7 : 12, PH = () => narrow ? 9 : 16, PITCH = () => narrow ? 13 : 23;
   function pagePos(pg, g) {
@@ -593,13 +593,13 @@ ${data.email}`;
     g.links.forEach(l => {
       if (on(l) || !plain) return;
       // phones: unlikely ways stay, just without the hatching and dashes
-      const hat = thin(l) && !narrow;
+      const hat = thin(l);
       ctx.fillStyle = hat ? hatch : TINT ? wash(FULL ? (narrow && MOB === "focus" ? .025 : .07) : .1) : `rgba(${INK},.06)`; ctx.fill(l.P);
       if (hat) ctx.setLineDash([3, 2]);
       ctx.strokeStyle = TINT ? wash(narrow && MOB === "focus" ? .18 : .4) : `rgba(${INK},.24)`; ctx.lineWidth = 0.75; ctx.stroke(l.P); ctx.setLineDash([]);
     });
     const ga = Math.max(0, 1 - (t - ghostAt) / 1.8);
-    if (ghost && ga > 0 && plain && !narrow) {
+    if (ghost && ga > 0 && plain) {
       ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
       ghost.forEach(o => { const n = g.links.find(l => l.c === o.c && l.a === o.a && l.b === o.b); if (n && Math.abs(n.h - o.h) > 1.5) { ctx.strokeStyle = A3(0.65 * ga); ctx.stroke(o.P); } });
       ctx.setLineDash([]);
@@ -618,14 +618,14 @@ ${data.email}`;
       g.links.forEach(l => { if (!on(l)) return; stroke(strandC(l, null), A3(.55), Math.max(1, l.h * 0.22)); });
     } else g.links.forEach(l => l.strands.forEach(st => {
       if (st.p.w * g.k < 2.5 && st.p !== route) return;
-      if (narrow && st.p !== route) return;
+      
       const isR = st.p === route, lit = on(l);
       if (MAPM === "lines") { stroke(strandC(l, st), isR ? ACC3 : lit ? A3(.4) : `rgba(${INK},.24)`, Math.max(0.6, Math.min(5, st.p.w * g.k * 0.5)) + (isR ? 0.4 : 0)); return; }
       stroke(strandC(l, st), isR ? ACC3 : MULTI ? `rgba(${ENDC[st.p.k[LAST]]},${lit ? 0.6 : 0.42})` : lit ? A3(.32) : TINT ? wash(.3) : `rgba(${INK},.13)`, isR ? 1 : MULTI ? 0.65 : 0.5);
     }));
     // what flows along every path: a bead each, from the question to its ending; five on the lit one
     const segOf = new Map(); g.links.forEach(l => l.strands.forEach(st => { if (!segOf.has(st.p)) segOf.set(st.p, []); segOf.get(st.p)[l.c] = strandC(l, st); }));
-    paths.forEach((p2, pi) => { if (narrow || p2 === route || p2.w * g.k < 2.5) return; const sg = segOf.get(p2), s3 = ((t * 0.09 + fr(pi * 0.618)) % 1) * LAST, si = Math.floor(s3);
+    paths.forEach((p2, pi) => { if (p2 === route || p2.w * g.k < 2.5) return; const sg = segOf.get(p2), s3 = ((t * 0.09 + fr(pi * 0.618)) % 1) * LAST, si = Math.floor(s3);
       if (!sg || !sg[si]) return; const pt = bez(sg[si], s3 - si);
       ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.2, 0, 6.2832); ctx.fillStyle = MULTI ? `rgba(${ENDC[p2.k[LAST]]},.75)` : TINT ? wash(.6) : `rgba(${INK},.38)`; ctx.fill(); });
     { const segs = segOf.get(route);
