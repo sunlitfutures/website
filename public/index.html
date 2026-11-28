@@ -1,27 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>(() => { const d = document.documentElement; d.classList.add("js"); const go = () => requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("in"))); Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))]).then(go); })();</script>
+<script>(() => { const d = document.documentElement; d.classList.add("js"); const h = new URLSearchParams(location.hash.slice(1)); d.dataset.pal = h.get("pal") || "firstlight"; d.dataset.btn = h.get("btn") || "black"; d.dataset.bar = h.get("bar") || "ramp"; const go = () => requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("in"))); Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))]).then(go); })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunlit Futures</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Tools for thinking clearly about the future.">
+<meta name="description" content="Tools for thinking ahead.">
 <link rel="canonical" href="https://sunlitfutures.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sunlit Futures">
 <meta property="og:title" content="Sunlit Futures">
-<meta property="og:description" content="Tools for thinking clearly about the future.">
+<meta property="og:description" content="Tools for thinking ahead.">
 <meta property="og:url" content="https://sunlitfutures.com/">
 <meta property="og:image" content="https://sunlitfutures.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sunlit Futures: Tools for thinking clearly about the future, over a map of paths branching through decisions to different endings.">
+<meta property="og:image:alt" content="Sunlit Futures: Tools for thinking ahead, over a map of paths branching through decisions to different endings.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@sunlitfutures">
 <meta name="twitter:title" content="Sunlit Futures">
-<meta name="twitter:description" content="Tools for thinking clearly about the future.">
+<meta name="twitter:description" content="Tools for thinking ahead.">
 <meta name="twitter:image" content="https://sunlitfutures.com/og.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/spec/ebg-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,7 +31,10 @@
   @font-face { font-family: 'Source Sans 3'; src: url(/fonts/spec/sans-body.woff2) format('woff2'); font-weight: 400 600; font-display: block; }
   :root { --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; --font-serif: 'EB Garamond', ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
   :root { --ink: #2e2630; --ink-strong: #000; --body: #767676; --muted: #777679; --rule: #ececee; --soft: #f2f2f3; --accent: #000; }
-  :root { --accent: #7a3468; }
+  :root { --accent: #cf4a2c; }
+  :root[data-pal="goldenhour"] { --accent: #d9622a; } :root[data-pal="ember"] { --accent: #b3302c; } :root[data-pal="coral"] { --accent: #d4584a; } :root[data-pal="amber"] { --accent: #c9771c; } :root[data-pal="dusk"] { --accent: #c4473f; } :root[data-pal="horizon"] { --accent: #2f5ea8; } :root[data-pal="ocean"] { --accent: #22609e; } :root[data-pal="clearsky"] { --accent: #2a63b0; } :root[data-pal="lagoon"] { --accent: #14808a; } :root[data-pal="meadow"] { --accent: #3c7a54; } :root[data-pal="citrus"] { --accent: #df6a22; } :root[data-pal="rosegold"] { --accent: #a8545c; } :root[data-pal="graphite"] { --accent: #141414; } :root[data-pal="ink"] { --accent: #141414; } :root[data-pal="bluehour"] { --accent: #3a5ea8; } :root[data-pal="firstlight"] { --accent: #d0626a; } :root[data-pal="nightfire"] { --accent: #c4413a; } :root[data-pal="dawnmist"] { --accent: #5a6e94; } :root[data-pal="bluebreak"] { --accent: #2f5ea8; }
+  :root[data-bar="blue"] { --accent: #5a7fc4; } :root[data-bar="gold"] { --accent: #dd9a34; } :root[data-bar="ink"] { --accent: #2c2b31; } :root[data-bar="grey"] { --accent: #8a8a90; }
+  :root { --btn: var(--accent); } :root[data-btn="blue"] { --btn: #4a6fb0; } :root[data-btn="pink"] { --btn: #d0626a; } :root[data-btn="gold"] { --btn: #c98a1e; } :root[data-btn="black"] { --btn: #141414; } :root[data-btn="ink"] { --btn: #2c2b31; } :root[data-btn="red"] { --btn: #cf4a2c; } :root[data-btn="orange"] { --btn: #e0702a; }
   /* draft controls, staging only */
   html:not(.show-lab) .lab { display: none; }
   .lab { position: fixed; right: 16px; bottom: 16px; z-index: 20; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid #e6e6e8; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.06); font: 400 12.5px/1.3 var(--font-sans); letter-spacing: .2px; color: #5c5c60; width: min(340px, calc(100vw - 32px)); }
@@ -60,7 +63,7 @@
   .contact .ft { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
   .contact .note { font-size: 13px; line-height: 18px; letter-spacing: .26px; color: #8f8f93; }
   .contact .send { font: 400 14px/21px var(--font-sans); letter-spacing: .28px; padding: 7px 16px; border-radius: 8px; border: 1px solid #ececee; background: #f6f6f7; color: #b3b3b7; cursor: default; transition: filter .15s, transform .15s; }
-  .contact .send.ok { cursor: pointer; color: #fff; border-color: color-mix(in oklab, var(--accent), black 25%); background: linear-gradient(180deg, color-mix(in oklab, var(--accent), white 28%) 0%, var(--accent) 36.79%, var(--accent) 60.86%, color-mix(in oklab, var(--accent), white 15%) 100%); }
+  .contact .send.ok { cursor: pointer; color: #fff; border-color: color-mix(in oklab, var(--btn), black 20%); background: var(--btn); }
   .contact .send.ok:hover { filter: brightness(1.06); }
   .contact .send.ok:active { transform: scale(.98); }
   .contact .done { padding: 40px 20px 44px; text-align: center; }
@@ -98,7 +101,10 @@
   .rule.l { left: 0; } .rule.r { right: 0; }
   /* the graphic starts in the column and runs past the right hairline to the window's edge */
   .terrain { margin: 28px 0 0; height: 500px; }
-  .terrain canvas { display: block; width: 100%; height: 100%; mask-image: linear-gradient(to right, #000 0, #000 100%); }
+  .terrain canvas { display: block; width: 100%; height: 100%; }
+  /* desktop: the far sources fade out toward the left edge (on phones they are off-screen anyway) */
+  @media (min-width: 900px) { .terrain canvas { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 260px); mask-image: linear-gradient(to right, transparent 0, #000 260px); } }
+  @media (min-width: 900px) and (max-width: 1279px) { .terrain canvas { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 110px); mask-image: linear-gradient(to right, transparent 0, #000 110px); } }
   .parts { display: grid; grid-template-columns: 1fr 1fr; margin: 56px 0 72px; border-top: 1px solid #ececee; }
   .parts > div { padding: 20px 32px 24px 0; border-bottom: 1px solid #ececee; }
   .parts > div:nth-child(2n) { padding: 20px 0 24px 32px; border-left: 1px solid #ececee; }
@@ -114,7 +120,7 @@
   .btn:hover { filter: brightness(1.025); }
   .btn:active { transform: scale(.98); filter: brightness(.95); }
   .btn:focus-visible { outline: none; box-shadow: 0 0 0 1px #fff, 0 0 0 3px #3b82f6; }
-  .btn.primary { border-color: color-mix(in oklab, var(--accent), black 25%); background: linear-gradient(180deg, color-mix(in oklab, var(--accent), white 28%) 0%, var(--accent) 36.79%, var(--accent) 60.86%, color-mix(in oklab, var(--accent), white 15%) 100%); color: #fff; }
+  .btn.primary { border-color: color-mix(in oklab, var(--btn), black 20%); background: var(--btn); color: #fff; }
   .btn.primary:hover { filter: brightness(1.06); }
   .btn .gh { width: 13px; height: 13px; }
   figure { margin: 40px 0 0; width: calc(100% + 26vw); }
@@ -143,6 +149,7 @@
     mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.25) 22%, #000 52%, #000 82%, transparent 100%), linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%); mask-composite: intersect; }
   footer .base { display: flex; justify-content: space-between; gap: 16px; padding: 4px max(32px, calc((100vw - 800px) / 2 - 196px)) 30px; font-size: 13px; letter-spacing: .26px; color: var(--muted); }
   footer .base a { text-decoration: none; }
+  footer .base a.ul { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
   .swipe { display: none; }
   @media (max-width: 899px) {
     .frame { grid-template-columns: 1fr; }
@@ -172,16 +179,17 @@
 <div class="frame">
   <aside class="side">
     <nav class="rv">
-      <a class="brand" href="/"><span class="lk" role="img" aria-label="Sunlit"><svg class="m" viewBox="0 0 300 300" aria-hidden="true"><rect x="9" y="9" width="282" height="282" fill="none" stroke="#000" stroke-width="18"/><path d="M82 184.5 A68 68 0 0 1 218 184.5 Z M79.8 184.5 L102.6 184.5 L16 234.74 L16 209.49 Z M109.2 184.5 L132 184.5 L66.87 284 L16 284 L16 247.32 Z M220.2 184.5 L197.4 184.5 L284 234.74 L284 209.49 Z M190.8 184.5 L168 184.5 L233.13 284 L284 284 L284 247.32 Z M138.6 184.5 L161.4 184.5 L202.65 284 L97.35 284 Z" fill="#000"/></svg><span class="wmt">Sunlit</span></span></a>
+      <a class="brand" href="/"><span class="lk" role="img" aria-label="Sunlit"><svg class="m" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" rx="36" fill="#000"/><path d="M82 184.5 A68 68 0 0 1 218 184.5 Z M79.8 184.5 L102.6 184.5 L16 234.74 L16 209.49 Z M109.2 184.5 L132 184.5 L66.87 284 L16 284 L16 247.32 Z M220.2 184.5 L197.4 184.5 L284 234.74 L284 209.49 Z M190.8 184.5 L168 184.5 L233.13 284 L284 284 L284 247.32 Z M138.6 184.5 L161.4 184.5 L202.65 284 L97.35 284 Z" fill="#fff"/></svg><span class="wmt">Sunlit</span></span></a>
       <a class="l on hide-m" href="/">Home</a>
       <span class="l off" aria-disabled="true" title="Coming soon">About</span>
       <a class="l" href="mailto:hello@sunlitfutures.com" data-contact>Contact</a>
     </nav>
   </aside>
   <main>
-    <div class="rule l" aria-hidden="true"></div><div class="rule r" aria-hidden="true"></div>
-    <h1 id="hl" class="rv" style="--i:1">Tools for thinking clearly about the future</h1>
+    
+    <h1 id="hl" class="rv" style="--i:1">Tools for thinking ahead</h1>
     <div class="btns rv" style="--i:2">
+      <a class="btn primary" href="mailto:hello@sunlitfutures.com" data-try>Try it free</a>
       <a class="btn" href="mailto:hello@sunlitfutures.com" data-contact>Contact us</a>
     </div>
     <figure class="terrain"><canvas id="bands" aria-hidden="true"></canvas></figure>
@@ -189,6 +197,7 @@
   <div></div>
 </div>
 
+<footer><div class="base"><span>&copy; 2026 Sunlit Futures PBC</span><span>Questions? <a class="ul" href="mailto:hello@sunlitfutures.com" data-contact>Contact us</a></span></div></footer>
 <dialog class="contact" id="contact" aria-labelledby="contact-title">
   <div class="hd"><span id="contact-title">Contact us</span><button type="button" data-close>Close</button></div>
   <form novalidate>
@@ -205,16 +214,18 @@
 (() => {
   const ENDPOINT = "https://sunlitfutures.com/api/contact", TO = "hello@sunlitfutures.com";
   const dlg = document.getElementById("contact"), form = dlg.querySelector("form"), send = dlg.querySelector(".send"), note = dlg.querySelector(".note"), done = dlg.querySelector(".done");
-  const valid = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim()) && form.message.value.trim().length > 0;
+  const valid = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim()) && (trying || form.message.value.trim().length > 0);
   const check = () => send.classList.toggle("ok", valid());
   form.addEventListener("input", check);
-  document.querySelectorAll("[data-contact]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); form.hidden = false; done.hidden = true; note.textContent = ""; check(); dlg.showModal(); setTimeout(() => form.name.focus(), 30); }));
+  let trying = false; const title = dlg.querySelector("#contact-title");
+  // "Try it free" uses the same form: retitled, message optional, tagged so the inbox can tell them apart
+  document.querySelectorAll("[data-contact],[data-try]").forEach(a => a.addEventListener("click", e => { trying = a.hasAttribute("data-try"); title.textContent = trying ? "Try it free" : "Contact us"; form.message.placeholder = trying ? "What do you want to think through? (optional)" : "Message"; send.textContent = trying ? "Get access" : "Submit"; e.preventDefault(); form.hidden = false; done.hidden = true; note.textContent = ""; check(); dlg.showModal(); setTimeout(() => form.name.focus(), 30); }));
   dlg.querySelector("[data-close]").onclick = () => dlg.close();
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (!valid()) { const noMail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim()); note.textContent = noMail ? "Add an email so we can reply." : "Add a message."; (noMail ? form.email : form.message).focus(); return; }
-    const data = Object.fromEntries(new FormData(form));
+    const data = Object.fromEntries(new FormData(form)); if (trying) data.message = "[Try it free] " + (data.message.trim() || "Wants early access.");
     send.disabled = true; send.textContent = "Sending";
     try {
       const r = await fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
@@ -229,7 +240,7 @@ ${data.name || ""}${data.company ? ", " + data.company : ""}
 ${data.email}`;
       location.href = `mailto:${TO}?subject=${encodeURIComponent("Hello from " + (data.name || data.email))}&body=${encodeURIComponent(body)}`;
       note.textContent = "Opening your email app to send it.";
-    } finally { send.disabled = false; send.textContent = "Submit"; }
+    } finally { send.disabled = false; send.textContent = trying ? "Get access" : "Submit"; }
   });
 })();
 </script>
@@ -261,20 +272,41 @@ ${data.email}`;
   readAccent();
   addEventListener("accent", () => { readAccent(); if (fixedT !== null || reduce.matches) S = draw(fixedT ?? 0); });
   // palette: teal, or sunrise colours (rose to coral to amber to gold, left to right, like light coming up)
-  const PAL = new URLSearchParams(location.hash.slice(1)).get("pal") || "sunrise";
+  const PAL = new URLSearchParams(location.hash.slice(1)).get("pal") || "firstlight";
   const INK = PAL === "dawnwarm" ? "78,58,54" : "44,43,49";
-  const ROSE = "184,67,106", CORAL = "212,85,58", ORANGE = "226,128,42", GOLD = "232,165,48";
-  const MULTI = PAL === "multi", SKY = PAL === "sky";
+  const ROSE = "208,66,42", CORAL = "212,85,58", ORANGE = "226,128,42", GOLD = "232,165,48";
+  const MULTI = PAL === "multi" || PAL === "outcomes", SKY = PAL === "sky";
   // a full sunrise palette, built from the sky itself: deep indigo, violet, rose, coral, gold.
   // "sunrise": light rises from the bottom of the map; "daybreak": night on the left, day on the right
-  const FULL = /^(sunrise|sunrisecool|daybreak)$/.test(PAL), VERT = PAL !== "daybreak";
+  const FULL = /^(sunrise|sunrisecool|daybreak|goldenhour|ember|coral|amber|dusk|horizon|ocean|clearsky|lagoon|meadow|citrus|rosegold|graphite|ink|bluehour|firstlight|nightfire|dawnmist|bluebreak)$/.test(PAL), VERT = !/^(daybreak|bluebreak)$/.test(PAL);
   // warm: plum at the top, through magenta and rose, to coral and gold; cool keeps the deep indigo night
-  const RAMP = PAL === "sunrisecool" ? [[0, "52,56,122"], [0.3, "104,68,140"], [0.55, "186,72,110"], [0.78, "222,100,70"], [1, "226,156,46"]]
-    : [[0, "112,54,112"], [0.25, "160,58,108"], [0.5, "204,72,88"], [0.75, "230,110,58"], [1, "234,164,42"]];
+  const RAMPS = {
+    goldenhour: [[0, "212,82,30"], [0.5, "236,140,36"], [1, "244,194,72"]],   // no red: deep orange to gold
+    ember: [[0, "150,28,40"], [0.5, "204,56,38"], [1, "236,122,40"]],         // darker, crimson to orange
+    coral: [[0, "198,58,72"], [0.5, "232,112,84"], [1, "244,170,112"]],       // softer: coral to peach
+    amber: [[0, "190,104,18"], [1, "238,182,72"]],                            // one hue, amber shades
+    dusk: [[0, "40,56,120"], [0.4, "112,72,140"], [0.72, "214,84,72"], [1, "240,162,52"]],
+    horizon: [[0, "36,76,150"], [0.5, "110,128,180"], [0.75, "226,112,62"], [1, "240,172,52"]],
+    ocean: [[0, "20,48,108"], [0.5, "34,102,170"], [1, "64,164,176"]],
+    clearsky: [[0, "28,72,152"], [0.6, "96,154,212"], [1, "238,184,72"]],
+    lagoon: [[0, "12,104,118"], [0.5, "38,166,158"], [1, "226,196,72"]],
+    meadow: [[0, "30,92,72"], [0.5, "96,142,80"], [1, "222,182,62"]],
+    citrus: [[0, "226,96,30"], [0.5, "240,176,40"], [1, "168,188,52"]],
+    rosegold: [[0, "150,68,80"], [0.5, "204,128,108"], [1, "228,186,140"]],
+    graphite: [[0, "20,20,22"], [0.5, "92,92,98"], [1, "176,176,182"]],
+    ink: [[0, "8,8,10"], [1, "78,78,84"]],
+    bluehour: [[0, "30,50,112"], [0.5, "82,112,182"], [1, "240,172,122"]],
+    firstlight: [[0, "92,132,200"], [0.5, "222,122,128"], [1, "244,186,80"]],
+    nightfire: [[0, "40,50,116"], [0.55, "202,64,58"], [1, "238,142,44"]],
+    dawnmist: [[0, "70,90,132"], [0.5, "192,122,120"], [1, "232,190,122"]],
+    bluebreak: [[0, "36,62,128"], [0.45, "96,120,180"], [0.75, "226,110,60"], [1, "240,172,52"]],
+  };
+  const RAMP = RAMPS[PAL] || (PAL === "sunrisecool" ? [[0, "52,56,122"], [0.3, "104,68,140"], [0.55, "186,72,110"], [0.78, "222,100,70"], [1, "226,156,46"]]
+    : [[0, "190,42,42"], [0.35, "218,80,38"], [0.7, "237,132,32"], [1, "242,182,44"]]);
   const rampAt = f => { f = Math.max(0, Math.min(1, f)); for (let i = 1; i < RAMP.length; i++) if (f <= RAMP[i][0]) { const [p0, c0] = RAMP[i - 1], [p1, c1] = RAMP[i], k = (f - p0) / (p1 - p0), a = c0.split(",").map(Number), b = c1.split(",").map(Number); return a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(","); } return RAMP[RAMP.length - 1][1]; };
   const DAWN = PAL === "dawn" || PAL === "dawnwarm" || SKY, SUNEND = DAWN || PAL === "tealsun";
   // multicolour: each ending has its own sunrise colour, and every path takes the colour of where it ends
-  const ENDC = ["184,67,106", "222,110,40", "200,140,20"], SKYC = ["232,165,48", "212,85,58", "184,67,106"];
+  const ENDC = PAL === "outcomes" ? ["196,48,40", "232,114,30", "222,162,20"] : ["184,67,106", "222,110,40", "200,140,20"], SKYC = ["232,165,48", "212,85,58", "184,67,106"];
   const hex = r => "#" + r.split(",").map(v => (+v).toString(16).padStart(2, "0")).join("");
 
   // the odds: four calls (2, 3, 2 and 3 ways) take the question to three endings
@@ -299,7 +331,7 @@ ${data.email}`;
   let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // pages: per call, three in the front column and two behind, sitting in the gaps between them
   const PAGES = [];
-  for (let d = 0; d < 4; d++) { [-1, 0, 1].forEach(o => PAGES.push({ dial: d, col: 0, o, lines: 2 + Math.floor(rnd() * 2), flash: -1e9 })); [-0.5, 0.5].forEach(o => PAGES.push({ dial: d, col: 1, o, lines: 2 + Math.floor(rnd() * 2), flash: -1e9 })); }
+  for (let d = 0; d < 4; d++) { [-1, 0, 1].forEach(o => PAGES.push({ dial: d, col: 0, o, lines: 2 + Math.floor(rnd() * 2), flash: -1e9 })); for (let k = 2; k < 9; k++) (k % 2 ? [-0.5, 0.5] : [-1, 0, 1]).forEach(o => PAGES.push({ dial: d, col: k, o, lines: 2 + Math.floor(rnd() * 2), flash: -1e9 })); [-0.5, 0.5].forEach(o => PAGES.push({ dial: d, col: 1, o, lines: 2 + Math.floor(rnd() * 2), flash: -1e9 })); }
   const needle = [null, null, null, null];
   const fr = x => x - Math.floor(x);
   const HP = new URLSearchParams(location.hash.slice(1));
@@ -317,7 +349,9 @@ ${data.email}`;
   const RAYS = [[79.8,184.5,102.6,184.5,16,234.74,16,209.49],[109.2,184.5,132,184.5,66.87,284,16,284,16,247.32],[220.2,184.5,197.4,184.5,284,234.74,284,209.49],[190.8,184.5,168,184.5,233.13,284,284,284,284,247.32],[138.6,184.5,161.4,184.5,202.65,284,97.35,284]];
   addEventListener("endmode", e => { MODE = e.detail; if (fixedT !== null || reduce.matches) S = draw(fixedT ?? 0); });
 
-  let W = 0, H = 0, dpr = 1, colL = 0, colR = 0, narrow = false, probe = null;
+  let W = 0, H = 0, dpr = 1, colL = 0, colR = 0, narrow = false, probe = null, ROT = false, cvW = 0;
+  // phone designs: "now" keeps the calls; the others drop them and give the map the whole width
+  const NOCALL = () => narrow && MOB !== "now";
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     const vw = document.documentElement.clientWidth;
@@ -330,14 +364,18 @@ ${data.email}`;
     const vh = probe.offsetHeight || innerHeight, gap0 = narrow ? 28 : 32, bottom = narrow ? 20 : 40;
     fig.style.marginTop = `${gap0}px`;
     const top = fig.getBoundingClientRect().top + scrollY, room = vh - top - bottom;
-    const lo = narrow ? 300 : 360, hi = narrow ? Math.round(vw * 1.55) : 820;
-    const h = Math.max(lo, Math.min(hi, room)), extra = Math.max(0, room - h);
+    ROT = narrow && MOB === "vertical";
+    const lo = narrow ? 300 : 360, hi = narrow ? Math.round(vw * (ROT ? 1.4 : NOCALL() ? 1.1 : 1.55)) : 820;
+    const h = ROT ? Math.min(hi, Math.max(room, Math.round(vw * 1.1))) : Math.max(lo, Math.min(hi, room)), extra = Math.max(0, room - h);
     // on a very tall screen the leftover space is shared above and below, so the graphic sits in the middle of it
     fig.style.marginTop = `${gap0 + Math.round(extra / 2)}px`;
     if (Math.abs(fig.getBoundingClientRect().height - h) > 1) fig.style.height = `${h}px`;
-    W = vw; H = fig.getBoundingClientRect().height;
+    W = vw; H = fig.getBoundingClientRect().height; cvW = W;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     colL = narrow ? mr.left + pl : mr.left; colR = narrow ? Math.max(W * 0.94, mr.left + pl + 330) : mr.right;
+    if (NOCALL()) colR = W - 44;
+    // vertical: lay the map out sideways and turn it a quarter, so it flows down the screen
+    if (ROT) { [W, H] = [H, W]; colL = 14; colR = W - 64; }
   }
   function ribbon(x0, y0, x1, y1, h) {
     const p = new Path2D(), m = (x0 + x1) / 2;
@@ -348,12 +386,17 @@ ${data.email}`;
   function layout() {
     const top = H * 0.08, span = H * 0.84;
     // part 2: the dials
-    const sp = span / 4, r = narrow ? Math.min(CALL === "bars" || CALL === "dots" ? Math.min(46, W * 0.095) : 24, sp * (CALL === "bars" || CALL === "dots" ? 2 : 0.38)) : Math.min(32, sp * 0.38, (colR - colL) * 0.06);
-    const dcx = narrow ? colL + r + 6 : colL + 32 + r + 6;
+    const sp = span / 4; let r = narrow ? Math.min(CALL === "bars" || CALL === "dots" ? Math.min(28, W * 0.062) : 24, sp * (CALL === "bars" || CALL === "dots" ? 2 : 0.38)) : Math.min(32, sp * 0.38, (colR - colL) * 0.06);
+    let dcx = narrow ? colL + r + 6 : colL + 32 + r + 6, lead = narrow ? 16 : 56;
+    // between the phone layout and a wide screen the map was squeezed by the calls; three ways out
+    if (cmp() && FIT === "small") { r = Math.min(r, 20); dcx = colL + 10 + r; lead = 26; }
+    if (cmp() && FIT === "left") { dcx = colL - 24 - r; lead = 28; }
+    if (cmp() && FIT === "none") { r = 4; dcx = colL + 4; lead = 22; }
+    if (NOCALL()) { r = 0.5; dcx = colL - 40; lead = 40; }
     // each dial sits centred in its quarter of the band; its ground line is where wires meet it
     const dials = [0, 1, 2, 3].map(i => ({ cx: dcx, cy: top + sp * i + sp * 0.5 + r * 0.5, r }));
     // part 3: the map
-    const x0 = dcx + r + 6 + (narrow ? 16 : 56), xe = colR - 2, X = [x0, ...[0.26, 0.52, 0.76].map(f => x0 + (xe - x0) * f), xe];
+    const x0 = dcx + r + 6 + lead, xe = colR - 2, X = [x0, ...[0.26, 0.52, 0.76].map(f => x0 + (xe - x0) * f), xe];
     const gap = narrow ? 10 : 18;
     const total = paths.reduce((t, p) => t + p.w, 0);
     // the flow takes about half the band; the rest is air between the ways
@@ -389,9 +432,11 @@ ${data.email}`;
   }
   const bez = (c, u) => { const v = 1 - u; return [v * v * v * c[0] + 3 * v * v * u * c[2] + 3 * v * u * u * c[4] + u * u * u * c[6], v * v * v * c[1] + 3 * v * v * u * c[3] + 3 * v * u * u * c[5] + u * u * u * c[7]]; };
   const stroke = (c, col, w) => { ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.bezierCurveTo(c[2], c[3], c[4], c[5], c[6], c[7]); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
+  const MOB = HP.get("m") || "clean", FIT = HP.get("fit") || "small", BAR = HP.get("bar") || "ramp";
+  const cmp = () => !narrow && W < 1280;
   const PW = () => narrow ? 7 : 12, PH = () => narrow ? 9 : 16, PITCH = () => narrow ? 13 : 23;
   function pagePos(pg, g) {
-    const d = g.dials[pg.dial], cy = d.cy - d.r * 0.5, frontR = colL - (narrow ? 8 : 48);
+    const d = g.dials[pg.dial], cy = d.cy - d.r * 0.5, frontR = narrow ? colL - 8 : d.cx - d.r - 86;
     let pw = PW(), ph = PH(), x = frontR - pw - pg.col * (pw + (narrow ? 8 : 26));
     if (SRC === "headlines") { pw = narrow ? 10 + pg.lines * 4 : 16 + pg.lines * 8; ph = 6; x = frontR - pw; }
     if (SRC === "dots") { pw = ph = 7; x = frontR - pw - pg.col * (narrow ? 10 : 20); }
@@ -424,7 +469,7 @@ ${data.email}`;
     if (CALL === "bars") {
       scale();
       let x = d.cx - d.r; const w = d.r * 2, hb = Math.min(narrow ? 8 : 12, Math.max(6, d.r * 0.32)), y = d.cy - 3 - hb;
-      sh.forEach((v, j) => { const ww = v * w; if (ww > 2) { ctx.fillStyle = j === lit ? ACC : grey(j); ctx.fillRect(x + 0.75, y, ww - 1.5, hb); }
+      sh.forEach((v, j) => { const ww = v * w; if (ww > 2) { ctx.fillStyle = j === lit ? (BAR === "ramp" && FULL && geo ? `rgb(${rampAt((d.cy - geo.top) / geo.span)})` : ACC) : grey(j); ctx.fillRect(x + 0.75, y, ww - 1.5, hb); }
         if (j === lit) { const tg = x + ww / 2; mark[i] = mark[i] === null || fixedT !== null ? tg : mark[i] + (tg - mark[i]) * 0.1; } x += ww; });
       const mx = mark[i] ?? d.cx; ctx.beginPath(); ctx.moveTo(mx - 3.5, y - 7); ctx.lineTo(mx + 3.5, y - 7); ctx.lineTo(mx, y - 2.5); ctx.closePath(); ctx.fillStyle = `rgb(${INK})`; ctx.fill();
       if (pulse > 0) { ctx.strokeStyle = `rgba(${ACCr},${pulse * 0.6})`; ctx.lineWidth = 1; const o = (1 - pulse) * 5 + 2; ctx.strokeRect(d.cx - d.r - o, y - o, d.r * 2 + 2 * o, hb + 2 * o); }
@@ -446,17 +491,17 @@ ${data.email}`;
     }
   }
   function draw(t) {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (ROT) ctx.setTransform(0, dpr, dpr, 0, 0, 0); else ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const baseACC = ACC, baseACCr = ACCr, use = r => { if (MULTI) return; ACCr = r; ACC = hex(r); };
     if (DAWN) use(ROSE);
     if (!hatch) hatch = hatchPattern();
     const g = geo = layout();
     const route = hover || LITP, on = l => l.ps.includes(route);
-    if (MULTI) { ACCr = ENDC[route.k[LAST]]; ACCv() = hex(ACCr); }
+    if (MULTI) { ACCr = ENDC[route.k[LAST]]; ACC = hex(ACCr); }
     const G = a => { const gr = VERT ? ctx.createLinearGradient(0, g.top, 0, g.bot) : ctx.createLinearGradient(colL - 160, 0, W, 0); RAMP.forEach(([q, c]) => gr.addColorStop(q, `rgba(${c},${a})`)); return gr; };
-    const AC = a => FULL ? G(a) : AC(a), ACCv = () => FULL ? G(1) : ACCv(), TINT = SKY || FULL;
+    const AC = a => FULL ? G(a) : `rgba(${ACCr},${a})`, ACCv = () => FULL ? G(1) : ACC, TINT = SKY || FULL;
 
-    if (narrow) g.dials.forEach((d, i) => {
+    if (narrow && !NOCALL()) g.dials.forEach((d, i) => {
       // the sources sit off the left edge; only their wires come in
       const [x1, y1] = contactIn(d);
       const lit2 = ev && ev.c === i && !ev.landed; ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(x1, y1); ctx.strokeStyle = lit2 ? AC(.7) : `rgba(${INK},.3)`; ctx.lineWidth = 1; ctx.stroke();
@@ -467,7 +512,7 @@ ${data.email}`;
       if (narrow && pg.col) return;
       const gl = Math.max(0, 1 - (t - (pg.glint ?? -1e9)) / 1.1);
       if (gl > 0) { const w2 = wire(pg, g), u = 1 - gl, pt = u < 0.2 ? [w2.run[0] + (w2.run[2] - w2.run[0]) * u / 0.2, w2.run[1]] : bez(w2.c, (u - 0.2) / 0.8); ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.5, 0, 6.2832); ctx.fillStyle = `rgba(${INK},${0.45 * gl})`; ctx.fill(); }
-      const fl = Math.max(0, 1 - (t - pg.flash) / 2.6), w = wire(pg, g), col = fl > 0 ? AC(0.25 + 0.5 * fl) : `rgba(${INK},.18)`, lw = fl > 0 ? 1.1 : 0.75;
+      const fl = Math.max(0, 1 - (t - pg.flash) / 2.6), w = wire(pg, g), col = fl > 0 ? AC(0.25 + 0.5 * fl) : `rgba(${INK},${pg.col > 1 ? 0.07 : 0.18})`, lw = fl > 0 ? 1.1 : 0.75;
       ctx.beginPath(); ctx.moveTo(w.run[0], w.run[1]); ctx.lineTo(w.run[2], w.run[3]); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
       stroke(w.c, col, lw);
     });
@@ -502,8 +547,10 @@ ${data.email}`;
     if (DAWN) use(CORAL);
     // 2. the calls: half-disc dials
     g.dials.forEach((d, i) => {
+      if (NOCALL()) return;
       const sh = shares(i, route), lit = route.k[i + 1];
       stroke(feed(i, g), ev && ev.c === i && ev.landed && t - ev.landAt < 1.6 ? AC(.5) : `rgba(${INK},.18)`, 0.75);
+      if (cmp() && FIT === "none") { ctx.beginPath(); ctx.arc(d.cx, cY(d), 3, 0, 6.2832); ctx.fillStyle = ACCv(); ctx.fill(); return; }
       if (CALL !== "dials") { drawCall(d, i, sh, lit, t); return; }
       // the ground line under the sun
       ctx.beginPath(); ctx.moveTo(d.cx - d.r - 6, d.cy); ctx.lineTo(d.cx + d.r + 6, d.cy); ctx.strokeStyle = `rgba(${INK},.4)`; ctx.lineWidth = 1; ctx.stroke();
@@ -539,18 +586,20 @@ ${data.email}`;
     const wash = a => { if (FULL) return G(a); const gr = ctx.createLinearGradient(0, g.top, 0, g.bot); SKYC.forEach((c, i) => gr.addColorStop(i / 2, `rgba(${c},${a})`)); return gr; };
     // 3. the map: faint guides at each turning point, like a surveyor's grid
     ctx.setLineDash([1, 4]); ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${INK},.16)`;
-    g.X.forEach(x => { ctx.beginPath(); ctx.moveTo(x + 1, g.top); ctx.lineTo(x + 1, g.bot); ctx.stroke(); });
+    if (!narrow) g.X.forEach(x => { ctx.beginPath(); ctx.moveTo(x + 1, g.top); ctx.lineTo(x + 1, g.bot); ctx.stroke(); });
     ctx.setLineDash([]);
     const thin = l => l.w < 0.07, plain = MAPM === "ribbons" || MAPM === "straight";
     const nc = (c, n) => { const nd = g.cols[c][n]; return nd.y + nd.h / 2; };
     g.links.forEach(l => {
       if (on(l) || !plain) return;
-      ctx.fillStyle = thin(l) ? hatch : TINT ? wash(FULL ? .07 : .1) : `rgba(${INK},.06)`; ctx.fill(l.P);
-      if (thin(l)) ctx.setLineDash([3, 2]);
-      ctx.strokeStyle = TINT ? wash(.4) : `rgba(${INK},.24)`; ctx.lineWidth = 0.75; ctx.stroke(l.P); ctx.setLineDash([]);
+      // phones: unlikely ways stay, just without the hatching and dashes
+      const hat = thin(l) && !narrow;
+      ctx.fillStyle = hat ? hatch : TINT ? wash(FULL ? (narrow && MOB === "focus" ? .025 : .07) : .1) : `rgba(${INK},.06)`; ctx.fill(l.P);
+      if (hat) ctx.setLineDash([3, 2]);
+      ctx.strokeStyle = TINT ? wash(narrow && MOB === "focus" ? .18 : .4) : `rgba(${INK},.24)`; ctx.lineWidth = 0.75; ctx.stroke(l.P); ctx.setLineDash([]);
     });
     const ga = Math.max(0, 1 - (t - ghostAt) / 1.8);
-    if (ghost && ga > 0 && plain) {
+    if (ghost && ga > 0 && plain && !narrow) {
       ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
       ghost.forEach(o => { const n = g.links.find(l => l.c === o.c && l.a === o.a && l.b === o.b); if (n && Math.abs(n.h - o.h) > 1.5) { ctx.strokeStyle = A3(0.65 * ga); ctx.stroke(o.P); } });
       ctx.setLineDash([]);
@@ -569,22 +618,25 @@ ${data.email}`;
       g.links.forEach(l => { if (!on(l)) return; stroke(strandC(l, null), A3(.55), Math.max(1, l.h * 0.22)); });
     } else g.links.forEach(l => l.strands.forEach(st => {
       if (st.p.w * g.k < 2.5 && st.p !== route) return;
+      if (narrow && st.p !== route) return;
       const isR = st.p === route, lit = on(l);
       if (MAPM === "lines") { stroke(strandC(l, st), isR ? ACC3 : lit ? A3(.4) : `rgba(${INK},.24)`, Math.max(0.6, Math.min(5, st.p.w * g.k * 0.5)) + (isR ? 0.4 : 0)); return; }
       stroke(strandC(l, st), isR ? ACC3 : MULTI ? `rgba(${ENDC[st.p.k[LAST]]},${lit ? 0.6 : 0.42})` : lit ? A3(.32) : TINT ? wash(.3) : `rgba(${INK},.13)`, isR ? 1 : MULTI ? 0.65 : 0.5);
     }));
     // what flows along every path: a bead each, from the question to its ending; five on the lit one
     const segOf = new Map(); g.links.forEach(l => l.strands.forEach(st => { if (!segOf.has(st.p)) segOf.set(st.p, []); segOf.get(st.p)[l.c] = strandC(l, st); }));
-    paths.forEach((p2, pi) => { if (p2 === route || p2.w * g.k < 2.5) return; const sg = segOf.get(p2), s3 = ((t * 0.09 + fr(pi * 0.618)) % 1) * LAST, si = Math.floor(s3), pt = bez(sg[si], s3 - si);
+    paths.forEach((p2, pi) => { if (narrow || p2 === route || p2.w * g.k < 2.5) return; const sg = segOf.get(p2), s3 = ((t * 0.09 + fr(pi * 0.618)) % 1) * LAST, si = Math.floor(s3);
+      if (!sg || !sg[si]) return; const pt = bez(sg[si], s3 - si);
       ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.2, 0, 6.2832); ctx.fillStyle = MULTI ? `rgba(${ENDC[p2.k[LAST]]},.75)` : TINT ? wash(.6) : `rgba(${INK},.38)`; ctx.fill(); });
     { const segs = segOf.get(route);
-      for (let j = 0; j < 5; j++) { const s3 = ((t * 0.16 + j / 5) % 1) * segs.length, si = Math.floor(s3), pt = bez(segs[si], s3 - si);
+      for (let j = 0; j < 5; j++) { const s3 = ((t * 0.16 + j / 5) % 1) * segs.length, si = Math.floor(s3);
+        if (!segs || !segs[si]) continue; const pt = bez(segs[si], s3 - si);
         ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.8, 0, 6.2832); ctx.fillStyle = ACC3; ctx.fill(); } }
     g.cols.forEach((col, ci) => col.forEach((n, ni) => {
       const lit = key(route, ci) === ni, x = g.X[ci];
       if (MAPM === "nodes") { const rr = Math.max(3, Math.sqrt(n.h) * 1.5), y = n.y + n.h / 2; ctx.beginPath(); ctx.arc(x + 1, y, rr, 0, 6.2832); ctx.fillStyle = lit ? A3(.18) : "#fff"; ctx.fill(); ctx.strokeStyle = lit ? ACC3 : `rgba(${INK},.6)`; ctx.lineWidth = 1.1; ctx.stroke(); ctx.beginPath(); ctx.arc(x + 1, y, 1.6, 0, 6.2832); ctx.fillStyle = lit ? ACC3 : `rgba(${INK},.7)`; ctx.fill(); return; }
       const endC = MULTI && ci === LAST ? `rgb(${ENDC[ni]})` : null;
-      ctx.fillStyle = lit ? ACC3 : endC || `rgba(${INK},.8)`;
+      ctx.fillStyle = lit ? ACC3 : endC || `rgba(${INK},${NOCALL() ? (MOB === "focus" ? 0 : .35) : .8})`;
       ctx.fillRect(x, n.y, 2, Math.max(1, n.h));
       { ctx.beginPath(); ctx.arc(x + 1, n.y + n.h / 2, 3, 0, 6.2832); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = lit ? ACC3 : endC || `rgba(${INK},.5)`; ctx.lineWidth = 1.1; ctx.stroke(); if (lit) { ctx.beginPath(); ctx.arc(x + 1, n.y + n.h / 2, 1.4, 0, 6.2832); ctx.fillStyle = ACC3; ctx.fill(); } }
     }));
@@ -722,7 +774,7 @@ ${data.email}`;
     if (ev && !ev.landed && narrow) {} else if (ev && !ev.landed) {
       const u = Math.min(1, (t - ev.t) / 1.1), w = wire(PAGES[ev.page], g), p = u < 0.2 ? [w.run[0] + (w.run[2] - w.run[0]) * u / 0.2, w.run[1]] : bez(w.c, (u - 0.2) / 0.8);
       ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 6.2832); ctx.fillStyle = ACCv(); ctx.fill();
-    } else if (ev && t - ev.landAt < 0.6) {
+    } else if (ev && t - ev.landAt < 0.6 && !NOCALL()) {
       const u = (t - ev.landAt) / 0.6, p = bez(feed(ev.c, g), u);
       ctx.beginPath(); ctx.arc(p[0], p[1], 2.6, 0, 6.2832); ctx.fillStyle = AC(1 - u * 0.4); ctx.fill();
     }
@@ -754,7 +806,8 @@ ${data.email}`;
     }
   }
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
-  let raf = 0, visible = true, next = 1.2, nextGlint = 0.4, S = null;
+  let raf = 0, visible = true, next = 1.2, nextGlint = 0.4, S = null, shown = null, fadeAt = -1e9, fadeDur = 0.7, shownHover = null;
+  const snap = document.createElement("canvas");
   const born = performance.now();
   function frame(now) {
     raf = 0; if (!visible || W < 40 || H < 40) return;
@@ -766,18 +819,29 @@ ${data.email}`;
     // between news the odds never sit still: every path breathes a little, and the whole stays one
     let sum = 0; paths.forEach((p, i) => { p.b = p.from + (p.to - p.from) * e; p.w = p.b * (1 + 0.09 * Math.sin(t * 0.7 + i * 1.7)); sum += p.w; });
     paths.forEach(p => p.w /= sum);
-    S = draw(t); // every frame the screen shows (60 or 120 a second); a draw takes about 3 ms
+    // every frame the screen shows (60 or 120 a second); a draw takes about 3 ms
+    const r = hover || LITP;
+    if (shown && r !== shown) { snap.width = cv.width; snap.height = cv.height; snap.getContext("2d").drawImage(cv, 0, 0); fadeAt = t; fadeDur = hover !== shownHover ? 0.22 : 0.7; }
+    shownHover = hover;
+    shown = r; S = draw(t);
+    // when the lit path changes, the old frame fades out over the new one
+    const u = Math.min(1, (t - fadeAt) / fadeDur), k = 1 - u * u * (3 - 2 * u);
+    if (k > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k; ctx.drawImage(snap, 0, 0); ctx.globalAlpha = 1; }
     raf = requestAnimationFrame(frame);
   }
   function start() { size(); if (H < 40 || W < 40 || !(colR > colL)) return; hatch = null; if (fixedT !== null || reduce.matches) { S = draw(fixedT ?? 0); return; } if (!raf) raf = requestAnimationFrame(frame); }
+  let hoverOff = 0;
   cv.addEventListener("pointermove", e => {
     if (!S) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const l = S.find(l => ctx.isPointInPath(l.P, x, y));
-    hover = l ? l.ps.reduce((m, p) => p.w > m.w ? p : m) : null;
+    clearTimeout(hoverOff);
+    if (l) { if (!(hover && l.ps.includes(hover))) hover = l.ps.reduce((m, p) => p.w > m.w ? p : m); }
+    else hoverOff = setTimeout(() => { hover = null; }, 120);
     if (fixedT !== null || reduce.matches) S = draw(fixedT ?? 0);
   }, { passive: true });
-  cv.addEventListener("pointerleave", () => { hover = null; });
+  cv.addEventListener("pointerleave", () => { clearTimeout(hoverOff); hover = null; });
+  start();
   let rt = 0;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(start, 60); }).observe(document.documentElement);
   new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !raf && fixedT === null && !reduce.matches) raf = requestAnimationFrame(frame); }).observe(cv);
