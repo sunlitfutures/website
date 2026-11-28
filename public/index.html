@@ -7,6 +7,22 @@
 <title>Sunlit Futures</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="Tools for thinking ahead.">
+<link rel="canonical" href="https://sunlitfutures.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sunlit Futures">
+<meta property="og:title" content="Sunlit Futures">
+<meta property="og:description" content="Tools for thinking ahead.">
+<meta property="og:url" content="https://sunlitfutures.com/">
+<meta property="og:image" content="https://sunlitfutures.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sunlit Futures: Tools for thinking ahead, over a map of paths branching through decisions to different endings.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@sunlitfutures">
+<meta name="twitter:title" content="Sunlit Futures">
+<meta name="twitter:description" content="Tools for thinking ahead.">
+<meta name="twitter:image" content="https://sunlitfutures.com/og.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/spec/ebg-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/spec/sans-body.woff2" as="font" type="font/woff2" crossorigin>
@@ -790,7 +806,7 @@ ${data.email}`;
     }
   }
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
-  let raf = 0, visible = true, last = 0, next = 1.2, nextGlint = 0.4, S = null, shown = null, fadeAt = -1e9, fadeDur = 0.7, shownHover = null;
+  let raf = 0, visible = true, next = 1.2, nextGlint = 0.4, S = null, shown = null, fadeAt = -1e9, fadeDur = 0.7, shownHover = null;
   const snap = document.createElement("canvas");
   const born = performance.now();
   function frame(now) {
@@ -803,14 +819,14 @@ ${data.email}`;
     // between news the odds never sit still: every path breathes a little, and the whole stays one
     let sum = 0; paths.forEach((p, i) => { p.b = p.from + (p.to - p.from) * e; p.w = p.b * (1 + 0.09 * Math.sin(t * 0.7 + i * 1.7)); sum += p.w; });
     paths.forEach(p => p.w /= sum);
-    if (now - last > 1000 / 60) {
-      last = now; const r = hover || LITP;
-      if (shown && r !== shown) { snap.width = cv.width; snap.height = cv.height; snap.getContext("2d").drawImage(cv, 0, 0); fadeAt = t; fadeDur = hover !== shownHover ? 0.22 : 0.7; }
-      shownHover = hover;
-      shown = r; S = draw(t);
-      const u = Math.min(1, (t - fadeAt) / fadeDur), k = 1 - u * u * (3 - 2 * u);
-      if (k > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k; ctx.drawImage(snap, 0, 0); ctx.globalAlpha = 1; }
-    }
+    // every frame the screen shows (60 or 120 a second); a draw takes about 3 ms
+    const r = hover || LITP;
+    if (shown && r !== shown) { snap.width = cv.width; snap.height = cv.height; snap.getContext("2d").drawImage(cv, 0, 0); fadeAt = t; fadeDur = hover !== shownHover ? 0.22 : 0.7; }
+    shownHover = hover;
+    shown = r; S = draw(t);
+    // when the lit path changes, the old frame fades out over the new one
+    const u = Math.min(1, (t - fadeAt) / fadeDur), k = 1 - u * u * (3 - 2 * u);
+    if (k > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = k; ctx.drawImage(snap, 0, 0); ctx.globalAlpha = 1; }
     raf = requestAnimationFrame(frame);
   }
   function start() { size(); if (H < 40 || W < 40 || !(colR > colL)) return; hatch = null; if (fixedT !== null || reduce.matches) { S = draw(fixedT ?? 0); return; } if (!raf) raf = requestAnimationFrame(frame); }

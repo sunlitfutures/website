@@ -45,7 +45,8 @@ http.createServer((req, res) => {
   if (req.url !== "/api/contact") return send(res, 404, { error: "Not found." }, origin);
   if (req.method === "OPTIONS") return send(res, ORIGINS.has(origin) ? 204 : 403, null, origin);
   if (req.method !== "POST") return send(res, 405, { error: "Use POST." }, origin);
-  if (origin && !ORIGINS.has(origin)) return send(res, 403, { error: "Not allowed from this site." }, origin);
+  // Browsers always send Origin on a POST; a request without one is a script.
+  if (!ORIGINS.has(origin)) return send(res, 403, { error: "Not allowed from this site." }, origin);
 
   let raw = "";
   req.setEncoding("utf8");
@@ -53,12 +54,14 @@ http.createServer((req, res) => {
   req.on("end", async () => {
     let d;
     try { d = JSON.parse(raw || "{}"); } catch { return send(res, 400, { error: "Send JSON." }, origin); }
+    if (!d || typeof d !== "object" || Array.isArray(d)) return send(res, 400, { error: "Send JSON." }, origin);
     // A filled hidden field means a bot. Say yes and send nothing.
     if (clean(d.hp, 200)) return send(res, 200, { ok: true }, origin);
     const name = clean(d.name, 200), email = clean(d.email, 254), company = clean(d.company, 200), message = clean(d.message, 5000);
     if (!EMAIL.test(email)) return send(res, 400, { error: "Enter a valid email address." }, origin);
     if (!message) return send(res, 400, { error: "Write a message." }, origin);
-    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+    // Caddy appends the real client address last; earlier entries can be forged.
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",").pop().trim();
     if (!allowed(ip)) return send(res, 429, { error: "Too many messages. Try again in a few minutes." }, origin);
     if (!KEY) { console.log("contact (no mail key set):", JSON.stringify({ name, email, company, len: message.length })); return send(res, 200, { ok: true }, origin); }
 
@@ -80,3 +83,7 @@ http.createServer((req, res) => {
     }
   });
 }).listen(PORT, () => console.log(`contact form on :${PORT}`));
+
+// One bad request must never take the form down.
+process.on("uncaughtException", e => console.error("uncaught", e && e.stack || e));
+process.on("unhandledRejection", e => console.error("unhandled", e && e.stack || e));
