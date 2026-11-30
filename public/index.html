@@ -85,7 +85,8 @@
   nav a.l { display: block; text-decoration: none; font-size: 15px; line-height: 22.5px; letter-spacing: 0.3px; color: #46464b; padding: 2px 0; }
   nav a.l:hover, nav a.l.on { color: var(--ink-strong); }
   nav .gap { height: 28px; }
-  nav .l.off { color: #b9b9bd; cursor: default; }
+  nav a.l.x { display: flex; align-items: center; height: 22.5px; box-sizing: content-box; }
+  nav a.l.x svg { width: 13px; height: 13px; display: block; fill: currentColor; }
   /* everything comes in gently: the words rise into place, then the graphic opens from left to right */
   .js .rv { opacity: 0; transform: translateY(6px); }
   .js.in .rv { animation: sl-rise .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
@@ -180,14 +181,15 @@
   <aside class="side">
     <nav class="rv">
       <a class="brand" href="/"><span class="lk" role="img" aria-label="Sunlit"><svg class="m" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" fill="#000"/><path d="M82 184.5 A68 68 0 0 1 218 184.5 Z M79.8 184.5 L102.6 184.5 L16 234.74 L16 209.49 Z M109.2 184.5 L132 184.5 L66.87 284 L16 284 L16 247.32 Z M220.2 184.5 L197.4 184.5 L284 234.74 L284 209.49 Z M190.8 184.5 L168 184.5 L233.13 284 L284 284 L284 247.32 Z M138.6 184.5 L161.4 184.5 L202.65 284 L97.35 284 Z" fill="#fff"/></svg><span class="wmt">Sunlit</span></span></a>
-      <a class="l on hide-m" href="/">Home</a>
-      <span class="l off" aria-disabled="true" title="Coming soon">About</span>
-      <a class="l" href="mailto:hello@sunlitfutures.com" data-contact>Contact</a>
+      <a class="l x" href="https://x.com/sunlitfutures" target="_blank" rel="noopener" aria-label="Sunlit on X" title="Sunlit on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
     </nav>
   </aside>
   <main>
     
     <h1 id="hl" class="rv" style="--i:1">Foresight for public good</h1>
+    <div class="btns rv" style="--i:2">
+      <a class="btn primary" href="mailto:hello@sunlitfutures.com" data-contact>Contact us</a>
+    </div>
     <figure class="terrain"><canvas id="bands" aria-hidden="true"></canvas></figure>
   </main>
   <div></div>
