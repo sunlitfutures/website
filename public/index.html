@@ -6,22 +6,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunlit Futures</title>
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Foresight for public good. We’re building Tycho so the people shaping AI policy can see who moves next and where each choice could lead.">
+<meta name="description" content="We’re building Tycho so the people shaping AI policy can see who moves next and where each choice could lead.">
 <link rel="canonical" href="https://sunlitfutures.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sunlit Futures">
 <meta property="og:title" content="Sunlit Futures">
-<meta property="og:description" content="Foresight for public good. We’re building Tycho so the people shaping AI policy can see who moves next and where each choice could lead.">
+<meta property="og:description" content="We’re building Tycho so the people shaping AI policy can see who moves next and where each choice could lead.">
 <meta property="og:url" content="https://sunlitfutures.com/">
 <meta property="og:image" content="https://sunlitfutures.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sunlit Futures: Foresight for public good, over a map of paths branching through decisions to different endings.">
+<meta property="og:image:alt" content="Sunlit Futures: a map of paths branching through decisions to different endings.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@sunlitfutures">
 <meta name="twitter:title" content="Sunlit Futures">
-<meta name="twitter:description" content="Foresight for public good. We’re building Tycho so the people shaping AI policy can see who moves next and where each choice could lead.">
+<meta name="twitter:description" content="We’re building Tycho so the people shaping AI policy can see who moves next and where each choice could lead.">
 <meta name="twitter:image" content="https://sunlitfutures.com/og.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/spec/ebg-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,11 +74,12 @@
   html, body { margin: 0; background: #fff; overflow-x: clip; }
   body { color: var(--ink); font: 400 16px/24px var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   a { color: inherit; }
-  .frame { display: grid; grid-template-columns: minmax(224px, 1fr) minmax(0, 800px) minmax(32px, 1fr); }
+  .frame { position: relative; display: grid; grid-template-columns: minmax(224px, 1fr) minmax(0, 800px) minmax(32px, 1fr); }
   .side { display: flex; justify-content: flex-end; }
   :root { --top: clamp(56px, 14vh, 128px); }
-  .side nav { position: sticky; top: 0; align-self: start; width: 224px; padding: var(--top) 28px 44px; }
-  .brand { display: inline-block; text-decoration: none; margin-bottom: 29px; }
+  /* logo on the left, X on the right, each the same distance from its edge */
+  .side nav { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: var(--top) max(28px, calc((100% - 800px) / 2 - 196px)) 0; }
+  .brand { display: inline-block; text-decoration: none; }
   .lk { display: inline-flex; align-items: center; gap: 0.17em; color: #000; line-height: 1; white-space: nowrap; font-size: 21px; }
   .lk .m { height: 0.8em; width: auto; aspect-ratio: 1; position: relative; top: 0.01em; flex: none; display: block; }
   .lk .wmt { font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.042em; }
@@ -186,10 +187,6 @@
   </aside>
   <main>
     
-    <h1 id="hl" class="rv" style="--i:1">Foresight for public good</h1>
-    <div class="btns rv" style="--i:2">
-      <a class="btn primary" href="mailto:hello@sunlitfutures.com" data-contact>Contact us</a>
-    </div>
     <figure class="terrain"><canvas id="bands" aria-hidden="true"></canvas></figure>
   </main>
   <div></div>
