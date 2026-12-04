@@ -1,6 +1,6 @@
 // Local preview with live reload: serves public/ on 127.0.0.1 and reloads
 // the open page whenever a file changes. No dependencies.
-// Usage: node dev.mjs [port]   (default 4173)
+// Usage: [HOSTS=127.0.0.1,100.x.y.z] node dev.mjs [port]   (default 4173)
 // From a laptop: ssh -N -L 4173:127.0.0.1:4173 <this server>, then open http://localhost:4173
 import http from "node:http";
 import fs from "node:fs";
@@ -18,7 +18,7 @@ fs.watch(root, { recursive: true }, () => {
   timer = setTimeout(() => { for (const c of clients) c.write("data: reload\n\n"); }, 80);
 });
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/__reload") {
     res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" });
@@ -37,4 +37,10 @@ http.createServer((req, res) => {
   if (ext === ".html") body = body.toString().replace("</body>", reload + "</body>");
   res.writeHead(200, { "content-type": types[ext] || "application/octet-stream", "cache-control": "no-store" });
   res.end(body);
-}).listen(port, "127.0.0.1", () => console.log(`preview on http://127.0.0.1:${port}`));
+});
+// HOSTS: addresses to listen on, comma separated (default 127.0.0.1). A
+// private network address (like Tailscale's) lets a laptop open it directly.
+for (const host of (process.env.HOSTS || "127.0.0.1").split(",")) {
+  const s = host === "127.0.0.1" ? server : http.createServer((req, res) => server.emit("request", req, res));
+  s.listen(port, host, () => console.log(`preview on http://${host}:${port}`));
+}
