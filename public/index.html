@@ -175,8 +175,14 @@
     .users .row div:nth-child(n+4) { display: none; }
     footer .base { padding: 4px 20px 24px; flex-direction: column; gap: 2px; }
   }
+  /* the logo alone, centered across the page */
+  .solo { display: flex; justify-content: center; padding: var(--top) 20px 0; }
+  .solo .brand { margin: 0; }
 </style>
 </head>
 <body>
+<header class="solo rv">
+  <a class="brand" href="/"><span class="lk" role="img" aria-label="Sunlit"><svg class="m" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" fill="#000"/><path d="M82 184.5 A68 68 0 0 1 218 184.5 Z M79.8 184.5 L102.6 184.5 L16 234.74 L16 209.49 Z M109.2 184.5 L132 184.5 L66.87 284 L16 284 L16 247.32 Z M220.2 184.5 L197.4 184.5 L284 234.74 L284 209.49 Z M190.8 184.5 L168 184.5 L233.13 284 L284 284 L284 247.32 Z M138.6 184.5 L161.4 184.5 L202.65 284 L97.35 284 Z" fill="#fff"/></svg><span class="wmt">Sunlit</span></span></a>
+</header>
 </body>
 </html>
