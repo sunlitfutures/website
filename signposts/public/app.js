@@ -395,6 +395,16 @@ function editTable(t) {
 
 // ---- activity, keys, about ---------------------------------------------------------------------------------
 
+/** The hub checks the whole chain by itself after changes and each night; this is its newest result. */
+function checkedLine(c) {
+  if (!c) return el('p', { class: 'muted' }, 'Not checked yet.');
+  const d = new Date(c.at);
+  const t = d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : when(c.at);
+  const n = `${c.commits} change${c.commits === 1 ? '' : 's'}`;
+  return c.ok ? el('p', {}, `Last checked ${t}: ${n}, nothing altered.`)
+    : el('p', { class: 'err' }, `Last checked ${t}: something was altered. ${c.problems[0] || ''}`);
+}
+
 function activityView() {
   const box = el('section', { class: 'activity' }, el('h2', {}, 'Activity'), el('p', { class: 'muted' }, 'Every change, newest first: who, when and why.'));
   const list = el('div', {});
@@ -405,6 +415,7 @@ function activityView() {
     more.disabled = true;
     try {
       const r = await tool('dataset_log', { limit: 50, before });
+      if (!list.childElementCount) box.insertBefore(checkedLine(r.checked?.last), list);
       if (!list.childElementCount && r.head) box.insertBefore(el('p', { class: 'mono small' }, `Head: commit ${r.head.seq}, ${r.head.hash}`), list);
       for (const c of r.commits) {
         list.append(el('div', { class: 'commit' },
@@ -461,7 +472,6 @@ function giveView() {
 }
 
 function aboutView() {
-  const out = el('p', { class: 'mono small' });
   return el('section', { class: 'about' },
     el('h2', {}, 'What is always true'),
     el('ul', {},
@@ -469,12 +479,10 @@ function aboutView() {
       el('li', {}, 'Every change is a commit that says who made it, when, and why. A person\'s agents write as that person.'),
       el('li', {}, 'Every commit is signed by its author\'s one dataset key and shows the full name on their Sunlit account. Only Sunlit\'s people can write, signed in here.'),
       el('li', {}, 'An edit says which version of a row it was based on; if someone changed the row since, nothing is overwritten.'),
-      el('li', {}, 'Each commit carries the hash of the one before it, so changing anything in the past breaks every hash after it. Verify below checks all of it, every signature included.'),
+      el('li', {}, 'Each commit carries the hash of the one before it, so changing anything in the past breaks every hash after it. The hub checks all of it, every signature included, after changes and again each night.'),
       el('li', {}, 'A table change that existing rows would not fit is refused. Renames keep old names working; columns are only hidden, never removed.'),
       el('li', {}, 'Redaction blanks content but keeps the record that it happened: by whom, when and why.'),
       el('li', {}, 'It is private to Sunlit for now.')),
-    el('h2', {}, 'Check it'),
-    el('button', { onclick: async () => { out.textContent = 'Checking every commit and signature...'; try { const v = await tool('dataset_verify', {}); out.textContent = v.ok ? `All good: ${v.commits} commits, ${v.signed} signed, head ${v.head}.` : `Problems: ${v.problems.join('; ')}`; } catch (e) { out.textContent = e.message; } } }, 'Verify the whole dataset'), out,
     el('h2', {}, 'How to connect'),
     el('p', {}, 'Read: any Sunlit agent connected to Sunlit HQ has the dataset tools (dataset_schema, dataset_list, dataset_get, dataset_history, dataset_log and more). dataset_skills has the guides.'),
     el('p', {}, 'Write: here, signed in. Or from an agent\'s machine with the dataset client (scripts/dataset.ts in the hub\'s code): "node dataset.ts connect --person <you>" prints a link; open it here and tap Give, and the machine has your key. Then "node dataset.ts change --message ... --file changes.json".'));
