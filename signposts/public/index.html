@@ -4,18 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Sunlit Futures</title>
+<title>Sunlit Dataset</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="preload" href="/fonts/spec/ebg-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: 'EB Garamond'; src: url(/fonts/spec/ebg-latin.woff2) format('woff2'); font-weight: 400 800; font-display: block; }
   @font-face { font-family: 'Source Sans 3'; src: url(/fonts/spec/sans-body.woff2) format('woff2'); font-weight: 400 600; font-display: block; }
-  :root { --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; --font-serif: 'EB Garamond', ui-serif, Georgia, serif; --ink: #2e2630; }
+  :root { --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; --font-serif: 'EB Garamond', ui-serif, Georgia, serif; --ink: #2e2630; --muted: #6e6a72; --line: #e6e3e8; --soft: #f6f5f7; }
   html, body { margin: 0; background: #fff; }
-  body { color: var(--ink); font: 400 16px/24px var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { color: var(--ink); font: 400 15px/22px var(--font-sans); -webkit-font-smoothing: antialiased; }
+  nav.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; border-bottom: 1px solid var(--line); }
+  .brand { display: inline-block; text-decoration: none; }
+  .lk { display: inline-flex; align-items: center; gap: 0.17em; color: #000; line-height: 1; white-space: nowrap; font-size: 21px; }
+  .lk .m { height: 0.8em; width: auto; aspect-ratio: 1; position: relative; top: 0.01em; flex: none; display: block; }
+  .lk .wmt { font-family: var(--font-serif); font-weight: 300; letter-spacing: -0.042em; }
+  a.x { display: flex; align-items: center; color: #46464b; }
+  a.x svg { width: 13px; height: 13px; display: block; fill: currentColor; }
+  #app { padding: 16px 28px 48px; }
+  h1, h2 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.01em; }
+  h1 { font-size: 34px; line-height: 40px; margin: 32px 0 12px; }
+  h2 { font-size: 22px; line-height: 28px; margin: 8px 0 12px; }
+  h3 { font-size: 16px; margin: 20px 0 8px; }
+  h4 { font-size: 14px; margin: 16px 0 6px; }
+  .intro { max-width: 560px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover { background: var(--soft); }
+  button.primary { background: #111; color: #fff; border-color: #111; }
+  button.link { border: 0; background: none; padding: 4px 6px; color: var(--muted); text-decoration: underline; }
+  button.danger { color: #a33; }
+  button.on { background: var(--soft); border-color: #cfcbd3; font-weight: 600; }
+  input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); box-sizing: border-box; }
+  textarea { width: 100%; resize: vertical; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .small { font-size: 12px; word-break: break-all; }
+  .muted { color: var(--muted); }
+  .err { color: #a33; }
+  .note { background: var(--soft); padding: 8px 12px; border-radius: 6px; }
+  .tabs { display: flex; gap: 6px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs .grow { flex: 1; }
+  .tabs .who { color: var(--muted); }
+  .tables { display: flex; gap: 24px; align-items: flex-start; }
+  .side { width: 170px; flex: none; display: flex; flex-direction: column; gap: 4px; }
+  .side h2 { margin-bottom: 4px; }
+  .side button { text-align: left; }
+  .main { flex: 1; min-width: 0; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .bar h2 { margin: 0 12px 0 0; }
+  .bar h2 .muted { font-family: var(--font-sans); font-size: 14px; }
+  .bar input[type=search] { min-width: 200px; }
+  .since { color: var(--muted); }
+  .desc { margin-top: 0; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 360px; overflow: hidden; text-overflow: ellipsis; }
+  th { background: var(--soft); font-weight: 600; cursor: pointer; white-space: nowrap; position: sticky; top: 0; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #fbfafc; }
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); background: #fff; border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.06); padding: 16px 20px 40px; overflow-y: auto; box-sizing: border-box; z-index: 10; }
+  .phead { display: flex; justify-content: space-between; align-items: center; }
+  .phead h3 { margin: 0; }
+  .fields { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .fields label { display: flex; flex-direction: column; gap: 4px; }
+  .fields label > span { font-weight: 600; font-size: 13px; }
+  .fields em { font-weight: 400; color: var(--muted); font-style: normal; }
+  .fields input:not([type=checkbox]), .fields select { width: 100%; }
+  .actions { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .reason { flex: 1; min-width: 180px; }
+  .ver, .commit { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .cols { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .col { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .col .cname { flex: 1; min-width: 120px; }
+  .col .cto { width: 110px; }
+  .tname { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .about ul { padding-left: 20px; max-width: 680px; }
+  .about li { margin-bottom: 6px; }
+  .keys, .about, .activity { max-width: 820px; }
+  @media (max-width: 720px) {
+    nav.top { padding: 14px 16px; }
+    #app { padding: 12px 16px 40px; }
+    .tables { flex-direction: column; gap: 12px; }
+    .side { width: auto; flex-direction: row; flex-wrap: wrap; }
+    .side h2 { width: 100%; }
+  }
 </style>
 </head>
 <body>
+  <nav class="top">
+    <a class="brand" href="https://sunlitfutures.com/"><span class="lk" role="img" aria-label="Sunlit"><svg class="m" viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" fill="#000"/><path d="M82 184.5 A68 68 0 0 1 218 184.5 Z M79.8 184.5 L102.6 184.5 L16 234.74 L16 209.49 Z M109.2 184.5 L132 184.5 L66.87 284 L16 284 L16 247.32 Z M220.2 184.5 L197.4 184.5 L284 234.74 L284 209.49 Z M190.8 184.5 L168 184.5 L233.13 284 L284 284 L284 247.32 Z M138.6 184.5 L161.4 184.5 L202.65 284 L97.35 284 Z" fill="#fff"/></svg><span class="wmt">Sunlit</span></span></a>
+    <a class="x" href="https://x.com/sunlitfutures" target="_blank" rel="noopener" aria-label="Sunlit on X" title="Sunlit on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+  </nav>
+  <main id="app"></main>
+  <script src="/app.js"></script>
 </body>
 </html>
