@@ -1,6 +1,6 @@
 // Signposts: Sunlit's dataset, as tables. Sign in with Sunlit HQ (OAuth with PKCE); reads go to the hub's
-// dataset tools; every edit is signed in this browser by its own dataset key (WebCrypto Ed25519, never
-// exportable), registered to the person signed in. Plain on purpose: the look comes later.
+// dataset tools; every edit goes through dataset_change, signed with the person's one dataset key, which the
+// hub holds for them. Edits say the version they were based on, so nobody overwrites anyone. Plain on purpose.
 'use strict';
 
 const HUB = localStorage.getItem('sp.hub') || 'https://hq.sunlitfutures.com';
@@ -103,59 +103,19 @@ async function tool(name, args = {}) {
   return j;
 }
 
-// ---- this browser's dataset key ----------------------------------------------------------------------------
-
-function idb() {
-  return new Promise((res, rej) => {
-    const o = indexedDB.open('sunlit-dataset', 1);
-    o.onupgradeneeded = () => o.result.createObjectStore('keys');
-    o.onsuccess = () => res(o.result);
-    o.onerror = () => rej(o.error);
-  });
-}
-async function idbGet(k) { const d = await idb(); return new Promise((res, rej) => { const r = d.transaction('keys').objectStore('keys').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-async function idbPut(k, v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('keys', 'readwrite'); t.objectStore('keys').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
-
-async function deviceKey(person) { const k = await idbGet(`device:${person}`); return k || null; }
-
-async function signWith(k, text) { return b64u(await crypto.subtle.sign({ name: 'Ed25519' }, k.privateKey, new TextEncoder().encode(text))); }
-
-/** Make this browser's key (unexportable) and register it to the person signed in, under their full name. */
-async function setUpKey(name) {
-  const me = state.me;
-  if (!name.trim()) throw new Error('Type your full name: every change you make shows it.');
-  const pair = await crypto.subtle.generateKey({ name: 'Ed25519' }, false, ['sign', 'verify']);
-  const x = b64u(await crypto.subtle.exportKey('raw', pair.publicKey));
-  const k = { person: me.you, x, privateKey: pair.privateKey, publicKey: pair.publicKey };
-  const label = `Signposts on ${navigator.platform || 'a browser'}`;
-  const registration = canon({ v: 1, person: me.you, name: name.trim(), public_key: x, label, at: new Date().toISOString() });
-  const line = 'sunlit-dataset-key:' + b64u(new TextEncoder().encode(JSON.stringify({ registration, sig: await signWith(k, registration) })));
-  await tool('dataset_key_register', { line });
-  await idbPut(`device:${me.you}`, k);
-  state.key = k;
-}
-
-async function post(path, body) {
-  const r = await fetch(`${HUB}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+/** One change to the dataset, signed with the person's key by the hub. A conflict comes back as an Error with .detail. */
+async function change(message, changes) {
+  const tok = await access();
+  if (!tok) { render(); throw new Error('signed out'); }
+  const r = await fetch(`${HUB}/api/tools/dataset_change`, { method: 'POST', headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message, changes }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `${path} failed (${r.status})`);
+  if (!r.ok) { const e = new Error(j.error || `saving failed (${r.status})`); e.detail = j.detail; throw e; }
   return j;
-}
-
-/** One signed write from this browser: sign the request, check the commit the hub prepared is ours, sign it. */
-async function signedWrite(action, args) {
-  const k = state.key;
-  if (!k) throw new Error('set up editing on this browser first');
-  const request = canon({ v: 1, action, args, public_key: k.x, at: new Date().toISOString(), nonce: rand(16) });
-  const prep = await post('/api/dataset/prepare', { request, sig: await signWith(k, request) });
-  const h = JSON.parse(prep.header);
-  if (h.author?.person !== k.person) throw new Error('the hub prepared a change that is not yours; nothing was signed');
-  return post('/api/dataset/commit', { token: prep.token, sig: await signWith(k, prep.header) });
 }
 
 // ---- state and screens -------------------------------------------------------------------------------------
 
-const state = { me: null, key: null, schema: null, table: null, rows: [], loading: false, q: '', who: '', since: '', sort: 'changed', desc: true, open: null, tab: 'tables', error: '' };
+const state = { me: null, schema: null, table: null, rows: [], loading: false, q: '', who: '', since: '', sort: 'changed', desc: true, open: null, tab: 'tables', error: '' };
 
 function setTab(t) { state.tab = t; location.hash = t === 'tables' ? (state.table ? `#t/${state.table}` : '') : `#${t}`; render(); }
 
@@ -164,12 +124,11 @@ async function boot() {
   const h = location.hash.slice(1);
   if (h.startsWith('t/')) state.table = decodeURIComponent(h.slice(2));
   else if (['activity', 'keys', 'about'].includes(h)) state.tab = h;
+  else if (h.startsWith('give/')) { state.tab = 'give'; state.give = h.slice(5); }
   render();
   if (!store.tokens) return;
   try {
-    state.me = await tool('dataset_keys');
-    state.key = await deviceKey(state.me.you);
-    if (state.key && !state.me.keys.some((x) => x.public_key === state.key.x && !x.revoked)) state.key = null;
+    state.me = await tool('dataset_me');
     state.schema = await tool('dataset_schema');
     if (!state.table && state.schema.types.length) state.table = state.schema.types[0].name;
     render();
@@ -216,6 +175,7 @@ function render() {
   if (state.tab === 'activity') root.append(activityView());
   if (state.tab === 'keys') root.append(keysView());
   if (state.tab === 'about') root.append(aboutView());
+  if (state.tab === 'give') root.append(giveView());
 }
 
 // ---- tables ------------------------------------------------------------------------------------------------
@@ -248,7 +208,7 @@ function tablesView() {
     el('h2', {}, 'Tables'),
     ...types.map((t) => el('button', { class: state.table === t.name ? 'on' : '', onclick: () => { state.table = t.name; state.open = null; location.hash = `#t/${t.name}`; loadTable(); } }, t.name)),
     types.length ? null : el('p', { class: 'muted' }, 'No tables yet.'),
-    state.key ? el('button', { class: 'link', onclick: () => editTable(null) }, '+ New table') : null);
+    state.me?.can_edit ? el('button', { class: 'link', onclick: () => editTable(null) }, '+ New table') : null);
   wrap.append(side);
   const t = spec();
   const main = el('div', { class: 'main' });
@@ -260,10 +220,10 @@ function tablesView() {
     el('input', { type: 'search', placeholder: 'Search any value', value: state.q, oninput: (e) => { state.q = e.target.value; renderGrid(); } }),
     el('select', { onchange: (e) => { state.who = e.target.value; renderGrid(); } }, el('option', { value: '' }, 'Changed by anyone'), ...people.map((p) => el('option', { value: p, selected: state.who === p }, `Changed by ${p}`))),
     el('label', { class: 'since' }, 'Changed since ', el('input', { type: 'date', value: state.since, onchange: (e) => { state.since = e.target.value; renderGrid(); } })),
-    state.key ? el('button', { onclick: () => openRow(null) }, '+ Row') : null,
-    state.key ? el('button', { onclick: () => editTable(t) }, 'Columns') : null));
+    state.me?.can_edit ? el('button', { onclick: () => openRow(null) }, '+ Row') : null,
+    state.me?.can_edit ? el('button', { onclick: () => editTable(t) }, 'Columns') : null));
   if (t.description) main.append(el('p', { class: 'muted desc' }, t.description));
-  if (!state.key) main.append(el('p', { class: 'note' }, 'To edit here, set up this browser on the Keys tab.'));
+  if (!state.me?.can_edit) main.append(el('p', { class: 'note' }, state.me?.why || 'You can read but not edit.'));
   main.append(el('div', { id: 'grid' }));
   queueMicrotask(renderGrid);
   if (state.open !== undefined && state.open !== null && !state.loading) queueMicrotask(() => rowPanel(state.open));
@@ -312,7 +272,17 @@ function read(f, node) {
   }
 }
 
-/** One row: its columns (editable with a key), and its history. id null makes a new row. */
+/** A refused edit: if the row changed since it was opened, show its newer version and say so. */
+async function conflict(e, msg) {
+  if (e.detail?.code === 'row_changed' && state.open) {
+    state.flash = `This row changed since you opened it (it is at version ${e.detail.version} now). Here is the newer version; make your change again.`;
+    await loadTable();
+    return;
+  }
+  msg.textContent = e.message;
+}
+
+/** One row: its columns (editable when you can edit), and its history. id null makes a new row. */
 async function openRow(id) {
   state.open = id;
   rowPanel(id);
@@ -328,7 +298,7 @@ async function rowPanel(id) {
   const head = el('div', { class: 'phead' }, el('h3', {}, id ? `${t.name} ${id}` : `New ${t.name}`), el('button', { class: 'link', onclick: close }, 'Close'));
   const form = el('form', { class: 'fields', onsubmit: (e) => e.preventDefault() },
     ...t.fields.map((f) => el('label', {}, el('span', {}, f.name, f.required ? ' *' : '', el('em', {}, ` ${f.datatype}`)), input(f, row?.fields[f.name]))));
-  if (!state.key) for (const n of form.querySelectorAll('input,textarea,select')) n.disabled = true;
+  if (!state.me?.can_edit) for (const n of form.querySelectorAll('input,textarea,select')) n.disabled = true;
   const reason = el('input', { placeholder: 'Why (for the log)', class: 'reason' });
   const msg = el('p', { class: 'muted' }, state.flash || '');
   state.flash = '';
@@ -343,20 +313,20 @@ async function rowPanel(id) {
       }
       if (!Object.keys(fields).length) { msg.textContent = 'Nothing changed.'; return; }
       if (!reason.value.trim()) { msg.textContent = 'Say why, for the log.'; reason.focus(); return; }
-      msg.textContent = 'Signing and saving...';
-      const change = id ? { op: 'put', record: id, fields } : { op: 'put', type: t.name, fields: Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== null)) };
-      await signedWrite('change', { message: reason.value.trim(), changes: [change] });
+      msg.textContent = 'Saving...';
+      const op = id ? { op: 'put', record: id, base: row.version, fields } : { op: 'put', type: t.name, fields: Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== null)) };
+      await change(reason.value.trim(), [op]);
       msg.textContent = 'Saved.';
       if (id) state.flash = 'Saved.'; else close();
       await loadTable();
-    } catch (e) { msg.textContent = e.message; }
+    } catch (e) { await conflict(e, msg); }
   };
   const del = async () => {
     if (!reason.value.trim()) { msg.textContent = 'Say why, for the log.'; reason.focus(); return; }
-    try { msg.textContent = 'Signing...'; await signedWrite('change', { message: reason.value.trim(), changes: [{ op: 'delete', record: id }] }); close(); await loadTable(); } catch (e) { msg.textContent = e.message; }
+    try { msg.textContent = 'Deleting...'; await change(reason.value.trim(), [{ op: 'delete', record: id, base: row.version }]); close(); await loadTable(); } catch (e) { await conflict(e, msg); }
   };
   panel.append(head, form);
-  if (state.key) panel.append(el('div', { class: 'actions' }, reason, el('button', { class: 'primary', onclick: save }, id ? 'Save' : 'Add row'), id ? el('button', { class: 'link danger', onclick: del }, 'Delete row') : null), msg);
+  if (state.me?.can_edit) panel.append(el('div', { class: 'actions' }, reason, el('button', { class: 'primary', onclick: save }, id ? 'Save' : 'Add row'), id ? el('button', { class: 'link danger', onclick: del }, 'Delete row') : null), msg);
   if (id) {
     const hist = el('div', { class: 'history' }, el('h4', {}, 'History'), el('p', { class: 'muted' }, 'Loading...'));
     panel.append(hist);
@@ -408,8 +378,8 @@ function editTable(t) {
     }
     if (!changes.length) { msg.textContent = 'Nothing changed.'; return; }
     try {
-      msg.textContent = 'Signing and saving...';
-      await signedWrite('change', { message: reason.value.trim(), changes });
+      msg.textContent = 'Saving...';
+      await change(reason.value.trim(), changes);
       state.schema = await tool('dataset_schema');
       state.table = changes[0].op === 'type_add' ? changes[0].name : (changes.find((c) => c.op === 'type_edit')?.name ?? t.name);
       panel.remove();
@@ -453,32 +423,40 @@ function activityView() {
 
 function keysView() {
   const me = state.me;
-  const box = el('section', { class: 'keys' }, el('h2', {}, 'Keys'));
+  const box = el('section', { class: 'keys' }, el('h2', {}, 'Your key'));
+  if (!me.can_edit) { box.append(el('p', {}, me.why || 'You can read but not edit.')); return box; }
   const msg = el('p', { class: 'muted' });
-  box.append(el('p', {}, 'Every change is signed by a dataset key that belongs to a person. A key is good for nothing else. Each machine or browser has its own; revoking one keeps everything it signed.'));
-  if (state.key) box.append(el('p', {}, `This browser can edit: its key is registered to you.`));
-  else {
-    const supported = !!crypto.subtle;
-    const known = me.keys.find((k) => k.person === me.you && !k.revoked)?.name || '';
-    const name = el('input', { value: known, placeholder: 'Your full name', class: 'fullname' });
-    box.append(el('p', {}, 'This browser cannot edit yet. Every change you make shows your full name.'), el('div', { class: 'actions' }, name, el('button', { class: 'primary', disabled: !supported, onclick: async () => {
-      msg.textContent = 'Making a key in this browser and registering it to you...';
-      try { await setUpKey(name.value); state.me = await tool('dataset_keys'); render(); } catch (e) { msg.textContent = `${e.message}${/Ed25519|not supported|Unrecognized/i.test(e.message) ? ' (this browser cannot make the key; try a current Safari, Chrome or Firefox)' : ''}`; }
-    } }, 'Set up editing on this browser')), msg);
-  }
-  const line = el('textarea', { rows: 3, class: 'mono', placeholder: 'sunlit-dataset-key:...' });
-  const lmsg = el('p', { class: 'muted' });
-  box.append(el('h3', {}, 'Add a key from the dataset client'),
-    el('p', { class: 'muted' }, 'Paste the line the client printed (node dataset.ts keygen). It ties that machine\'s key to you.'), line,
-    el('button', { onclick: async () => { try { const r = await tool('dataset_key_register', { line: line.value.trim() }); lmsg.textContent = `Registered ${r.key}.`; state.me = await tool('dataset_keys'); render(); } catch (e) { lmsg.textContent = e.message; } } }, 'Register'), lmsg);
-  box.append(el('h3', {}, 'All keys'), el('table', {}, el('thead', {}, el('tr', {}, ...['Key', 'Person', 'Label', 'Registered', 'Status', ''].map((h) => el('th', {}, h)))),
-    el('tbody', {}, ...me.keys.map((k) => el('tr', {}, el('td', { class: 'mono' }, k.id), el('td', {}, k.name), el('td', {}, k.label || ''), el('td', {}, when(k.registered)),
-      el('td', {}, k.revoked ? `revoked ${when(k.revoked)}` : 'live'),
-      el('td', {}, k.person === me.you && !k.revoked ? el('button', { class: 'link danger', onclick: async () => {
-        const why = prompt('Why revoke this key? What it signed stays.');
-        if (why === null) return;
-        try { await tool('dataset_key_revoke', { key: k.id, reason: why || 'no longer used' }); state.me = await tool('dataset_keys'); if (state.key && k.public_key === state.key.x) state.key = null; render(); } catch (e) { alert(e.message); }
-      } }, 'Revoke') : ''))))));
+  box.append(
+    el('p', {}, `Every change you make is signed with your one dataset key and shows your full name, ${me.name}. The hub holds the key for you, so editing here works whenever you are signed in. Your agents use the same key; you give it to a machine by opening the link its dataset client prints.`),
+    el('p', { class: 'mono small' }, `Key ${me.key}, public half ${me.public_key}`),
+    el('h3', {}, 'Rotate'),
+    el('p', { class: 'muted' }, 'If your key may have been lost or seen, rotate it: a new key replaces it at once, the old one signs nothing more, and everything it signed stays valid. Machines with the old key need the new one (run its connect again).'),
+    el('button', { class: 'danger', onclick: async () => {
+      if (!confirm('Replace your dataset key with a new one? Your agents\' machines will need the new key.')) return;
+      msg.textContent = 'Rotating...';
+      try { await tool('dataset_key_rotate'); state.me = await tool('dataset_me'); render(); } catch (e) { msg.textContent = e.message; }
+    } }, 'Rotate my key'), msg);
+  const list = el('div', {});
+  box.append(el('h3', {}, 'All keys'), list);
+  tool('dataset_keys').then((r) => list.replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ...['Key', 'Person', 'Registered', 'Status'].map((x) => el('th', {}, x)))),
+    el('tbody', {}, ...r.keys.map((k) => el('tr', {}, el('td', { class: 'mono' }, k.id), el('td', {}, k.name), el('td', {}, when(k.registered)), el('td', {}, k.revoked ? `revoked ${when(k.revoked)}${k.revoked_why ? `: ${k.revoked_why}` : ''}` : 'live'))))))).catch((e) => list.replaceChildren(el('p', { class: 'err' }, e.message)));
+  return box;
+}
+
+/** A machine asking for your key (the link its dataset client printed). */
+function giveView() {
+  const box = el('section', { class: 'keys' }, el('h2', {}, 'Give your key to a machine'));
+  const msg = el('p', { class: 'muted' }, 'Loading...');
+  box.append(msg);
+  tool('dataset_key_give', { handoff: state.give }).then((h) => {
+    if (h.given) { msg.textContent = 'This machine already has your key.'; return; }
+    msg.replaceChildren(
+      el('p', {}, `"${h.label}" asked for your dataset key ${when(h.made)}. With it, that machine's agents write as you, ${state.me?.name || 'under your name'}.`),
+      el('p', { class: 'muted' }, 'Only do this for a machine you set up yourself, just now. The key travels sealed to that machine and is never shown.'),
+      el('div', { class: 'actions' },
+        el('button', { class: 'primary', onclick: async () => { try { await tool('dataset_key_give', { handoff: state.give, give: true }); msg.replaceChildren(el('p', {}, 'Done: that machine has your key now.')); } catch (e) { msg.textContent = e.message; } } }, 'Give'),
+        el('button', { class: 'link', onclick: () => setTab('keys') }, 'Not now')));
+  }).catch((e) => { msg.textContent = e.message; });
   return box;
 }
 
@@ -489,7 +467,8 @@ function aboutView() {
     el('ul', {},
       el('li', {}, 'Nothing is ever erased. A change, a delete, an undo: each is a new version, and every old version stays readable.'),
       el('li', {}, 'Every change is a commit that says who made it, when, and why. A person\'s agents write as that person.'),
-      el('li', {}, 'Every commit is signed by its author\'s own dataset key, on their own machine. The server cannot write a change nobody signed.'),
+      el('li', {}, 'Every commit is signed by its author\'s one dataset key and shows the full name on their Sunlit account. Only Sunlit\'s people can write, signed in here.'),
+      el('li', {}, 'An edit says which version of a row it was based on; if someone changed the row since, nothing is overwritten.'),
       el('li', {}, 'Each commit carries the hash of the one before it, so changing anything in the past breaks every hash after it. Verify below checks all of it, every signature included.'),
       el('li', {}, 'A table change that existing rows would not fit is refused. Renames keep old names working; columns are only hidden, never removed.'),
       el('li', {}, 'Redaction blanks content but keeps the record that it happened: by whom, when and why.'),
@@ -498,7 +477,7 @@ function aboutView() {
     el('button', { onclick: async () => { out.textContent = 'Checking every commit and signature...'; try { const v = await tool('dataset_verify', {}); out.textContent = v.ok ? `All good: ${v.commits} commits, ${v.signed} signed, head ${v.head}.` : `Problems: ${v.problems.join('; ')}`; } catch (e) { out.textContent = e.message; } } }, 'Verify the whole dataset'), out,
     el('h2', {}, 'How to connect'),
     el('p', {}, 'Read: any Sunlit agent connected to Sunlit HQ has the dataset tools (dataset_schema, dataset_list, dataset_get, dataset_history, dataset_log and more). dataset_skills has the guides.'),
-    el('p', {}, 'Write: with the dataset client on your own machine (scripts/dataset.ts in the hub\'s code). Make a key with "node dataset.ts keygen --person <you> --name \"<full name>\"", paste its line on the Keys tab, then "node dataset.ts change --message ... --file changes.json". Or edit here, once this browser is set up on the Keys tab.'));
+    el('p', {}, 'Write: here, signed in. Or from an agent\'s machine with the dataset client (scripts/dataset.ts in the hub\'s code): "node dataset.ts connect --person <you>" prints a link; open it here and tap Give, and the machine has your key. Then "node dataset.ts change --message ... --file changes.json".'));
 }
 
 boot();
@@ -506,4 +485,5 @@ window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
   if (h.startsWith('t/')) { const t = decodeURIComponent(h.slice(2)); state.tab = 'tables'; if (t !== state.table) { state.table = t; loadTable(); } else render(); }
   else if (['activity', 'keys', 'about'].includes(h)) { state.tab = h; render(); }
+  else if (h.startsWith('give/')) { state.tab = 'give'; state.give = h.slice(5); render(); }
 });
