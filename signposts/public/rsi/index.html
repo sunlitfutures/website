@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Containing RSI</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --ink: #1d1d1f; --ink2: #424245; --gray: #6e6e73; --light: #86868b; --hair: #d2d2d7; --soft: #f5f5f7; --track: #e8e8ed;
+    --blue: #0071e3; --link: #0066cc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { color: var(--ink); font: 400 17px/1.47 var(--font); letter-spacing: -0.022em; -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .page { max-width: 1020px; margin: 0 auto; padding: 0 22px 120px; }
+
+  .hero { padding: 72px 0 36px; }
+  .eyebrow { font-size: 14px; font-weight: 600; color: var(--gray); letter-spacing: -0.01em; margin-bottom: 10px; }
+  h1 { font-size: 56px; line-height: 1.07; font-weight: 600; letter-spacing: -0.028em; margin: 0 0 14px; }
+  .sub { font-size: 21px; line-height: 1.38; color: var(--gray); letter-spacing: -0.02em; max-width: 680px; margin: 0; }
+
+  .picker { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.9); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid transparent; transition: border-color .2s; margin: 0 -22px; padding: 10px 22px 8px; }
+  .picker.stuck { border-bottom-color: var(--hair); }
+  .cols { display: grid; gap: 24px; margin: 0 auto; }
+  .cols.n1 { grid-template-columns: minmax(0, 560px); justify-content: center; }
+  .cols.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pick { text-align: center; position: relative; }
+  .sel { position: relative; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; font: 600 19px/1.3 var(--font); letter-spacing: -0.02em; color: var(--ink); padding: 2px 4px; border-radius: 8px; }
+  .sel:hover { background: var(--soft); }
+  .sel .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sel .chev { width: 7px; height: 7px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateY(-2px) rotate(45deg); flex: none; }
+  .sel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .pmeta { font-size: 12px; color: var(--gray); letter-spacing: -0.01em; margin-top: 0; }
+  .pactions { display: flex; gap: 14px; justify-content: center; margin-top: 6px; font-size: 14px; }
+  .pactions button { font: 400 14px var(--font); color: var(--link); background: none; border: 0; padding: 2px 0; cursor: pointer; }
+  .pactions button:hover { text-decoration: underline; }
+
+  .heads { padding: 26px 0 6px; }
+  .head { text-align: center; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--ink2); }
+  .who { font-size: 14px; color: var(--gray); margin: 10px auto 0; max-width: 300px; line-height: 1.4; }
+  .src { font-size: 14px; margin-top: 8px; }
+
+  .group { margin-top: 72px; }
+  .group h2 { font-size: 32px; line-height: 1.125; font-weight: 600; letter-spacing: -0.024em; margin: 0; padding-bottom: 18px; border-bottom: 1px solid var(--hair); }
+  .lever { padding: 44px 0 8px; }
+  .lever + .lever { border-top: 1px solid var(--soft); }
+  .lhead { text-align: center; max-width: 560px; margin: 0 auto 26px; }
+  .lname { font-size: 15px; font-weight: 600; color: var(--gray); letter-spacing: -0.01em; }
+  .ldesc { font-size: 14px; color: var(--light); margin-top: 2px; line-height: 1.4; }
+
+  .cell { text-align: center; min-width: 0; }
+  .big { font-size: 48px; line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+  .big.dash { color: var(--ink); font-weight: 600; }
+  .short { font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; max-width: 340px; margin: 0 auto; }
+  .detail { font-size: 14px; line-height: 1.45; color: var(--gray); max-width: 340px; margin: 8px auto 0; letter-spacing: -0.01em; }
+  .note { font-size: 14px; line-height: 1.45; color: var(--light); max-width: 300px; margin: 0 auto; }
+  .unread { font-size: 14px; color: var(--light); font-style: italic; }
+
+  .vis { margin: 22px auto 0; max-width: 300px; }
+  .vis svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .vis svg text { font-family: var(--font); letter-spacing: -0.01em; }
+  .vcap { font-size: 12px; color: var(--light); margin-top: 6px; letter-spacing: -0.005em; }
+
+  .quotes { margin: 22px auto 0; max-width: 380px; text-align: left; }
+  .qlabel { font-size: 12px; font-weight: 600; color: var(--light); letter-spacing: 0; margin-bottom: 6px; text-align: center; }
+  .q { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: var(--ink2); letter-spacing: -0.01em; }
+  .q + .q { margin-top: 8px; }
+  .q .qs { display: block; font-size: 12px; color: var(--light); margin-bottom: 4px; font-weight: 600; letter-spacing: 0; }
+  .q.hidden { display: none; }
+  .qmore { display: block; margin: 8px auto 0; font: 400 14px var(--font); color: var(--link); background: none; border: 0; cursor: pointer; }
+
+  .foot { margin-top: 96px; padding-top: 18px; border-top: 1px solid var(--hair); font-size: 12px; line-height: 1.5; color: var(--light); }
+
+  @media (max-width: 734px) {
+    .hero { padding: 40px 0 24px; }
+    h1 { font-size: 40px; }
+    .sub { font-size: 19px; }
+    .big { font-size: 38px; }
+    .cols { gap: 16px; }
+    .cols.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols.n2 .short, .cols.n3 .short { font-size: 15px; }
+    .cols.n2 .big, .cols.n3 .big { font-size: 30px; }
+    .sel select { font-size: 17px; }
+    .group h2 { font-size: 28px; }
+    .group { margin-top: 56px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <div class="eyebrow">Signposts</div>
+    <h1>Containing RSI.</h1>
+    <p class="sub">Every serious proposal for keeping AI that builds AI under human control. Pick one and scroll through every lever it pulls, with the exact words behind each one.</p>
+  </section>
+  <div class="picker" id="picker"><div class="cols" id="pcols"></div></div>
+  <div class="heads"><div class="cols" id="hcols"></div></div>
+  <div id="body"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const GROUPS = { scope: "Who's covered", see: 'Seeing it', slow: 'Slowing it', stop: 'Stopping it' };
+const KIND = { law: 'In force', exec: 'Executive order', bill: 'Bill', draft: 'Draft bill', framework: 'Framework', proposal: 'Proposal' };
+let D, picks = [];
+const narrow = () => matchMedia('(max-width: 734px)').matches;
+
+fetch('data.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+  D = d;
+  const h = decodeURIComponent(location.hash.slice(1)).split(',').filter((id) => D.docs.some((x) => x.id === id));
+  picks = h.length ? h.slice(0, 3) : ['ca-sb27'];
+  render();
+  $('#foot').textContent = `As of ${D.asOf}. California's December 7 bills are quoted from the Legislature's own bill data. Cantwell's framework is read from news coverage, not her text. A dash means the document says nothing on that lever. Gray dots and bars show where every other document on this page sits.`;
+});
+
+const doc = (id) => D.docs.find((x) => x.id === id);
+
+function options(cur) {
+  return D.groups.map(([g, name]) => `<optgroup label="${esc(name)}">${D.docs.filter((x) => x.g === g).map((x) => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.short)}</option>`).join('')}</optgroup>`).join('');
+}
+
+function render() {
+  location.replace('#' + picks.join(','));
+  const max = narrow() ? 2 : 3;
+  if (picks.length > max) picks = picks.slice(0, max);
+  const n = picks.length, cls = `cols n${n}`;
+  $('#pcols').className = cls; $('#hcols').className = cls;
+  $('#pcols').innerHTML = picks.map((id, i) => {
+    const d = doc(id);
+    return `<div class="pick"><span class="sel"><span class="lbl">${esc(d.short)}</span><span class="chev"></span><select data-i="${i}" aria-label="Choose a document">${options(id)}</select></span><div class="pmeta">${esc(d.where)}</div></div>`;
+  }).join('');
+  $('#hcols').innerHTML = picks.map((id, i) => {
+    const d = doc(id);
+    const acts = [];
+    if (i === n - 1 && n < max) acts.push(`<button data-act="add">Compare with another</button>`);
+    if (n > 1) acts.push(`<button data-act="rm" data-i="${i}">Remove</button>`);
+    return `<div class="head"><span class="chip">${esc(KIND[d.kind] || d.kind)}</span><div class="who">${esc(d.status)}${d.who ? `<br>${esc(d.who)}` : ''}</div>${d.url ? `<div class="src"><a href="${esc(d.url)}" target="_blank" rel="noopener">Read the source ›</a></div>` : ''}${acts.length ? `<div class="pactions">${acts.join('')}</div>` : ''}</div>`;
+  }).join('');
+  let html = '', last = null;
+  for (const L of D.levers) {
+    if (L.g !== last) { if (last) html += '</section>'; html += `<section class="group"><h2>${esc(GROUPS[L.g])}</h2>`; last = L.g; }
+    const same = L.name === GROUPS[L.g];
+    html += `<div class="lever"><div class="lhead">${same ? '' : `<div class="lname">${esc(L.name)}</div>`}<div class="ldesc">${esc(L.desc)}</div></div><div class="${cls}">`;
+    html += picks.map((id) => cell(doc(id), L)).join('');
+    html += `</div></div>`;
+  }
+  html += '</section>';
+  $('#body').innerHTML = html;
+}
+
+function cell(d, L) {
+  const v = d.cells[L.key];
+  if (v && v.unread) return `<div class="cell"><div class="big dash">–</div><div class="unread">Not read yet</div></div>`;
+  let h = '<div class="cell">';
+  if (v && v.big) {
+    h += `<div class="big">${esc(v.big)}</div><div class="short">${esc(v.short)}</div>`;
+    if (v.detail) h += `<div class="detail">${esc(v.detail)}</div>`;
+    if (v.note && !v.detail) h += `<div class="detail">${esc(v.note)}</div>`;
+  } else {
+    h += `<div class="big dash">–</div>`;
+    if (v && v.note) h += `<div class="note">${esc(v.note)}</div>`;
+  }
+  h += vis(d, L, v);
+  if (v && v.quotes && v.quotes.length) {
+    h += `<div class="quotes"><div class="qlabel">From the text</div>`;
+    v.quotes.forEach((q, i) => { h += `<div class="q${i ? ' hidden' : ''}"><span class="qs">${esc(q.sec)}</span>${esc(q.text)}</div>`; });
+    if (v.quotes.length > 1) h += `<button class="qmore" data-more>Show ${v.quotes.length - 1} more</button>`;
+    h += `</div>`;
+  }
+  return h + '</div>';
+}
+
+// Where this document sits among every other one on the page.
+function vis(d, L, v) {
+  const S = L.vis; if (!S) return '';
+  const others = D.docs.filter((x) => x.id !== d.id).map((x) => ({ x, p: x.cells[L.key] && x.cells[L.key].pos })).filter((o) => o.p !== undefined && o.p !== null);
+  const mine = v && v.pos !== undefined ? v.pos : null;
+  if (S.type === 'ladder') return ladder(S, mine, others);
+  return axis(S, mine, others, v, L.key);
+}
+
+function ladder(S, mine, others) {
+  const n = S.steps.length, W = 300, gap = 4, sw = (W - gap * (n - 1)) / n;
+  let s = `<svg viewBox="0 -26 ${W} 40" role="img">`;
+  for (let i = 0; i < n; i++) {
+    const x = i * (sw + gap);
+    const on = mine !== null && i <= mine && mine > 0;
+    s += `<rect x="${x}" y="0" width="${sw}" height="6" rx="3" fill="${on ? (i === mine ? 'var(--blue)' : '#7fb1ee') : 'var(--track)'}"><title>${esc(S.steps[i])}</title></rect>`;
+    const at = others.filter((o) => o.p === i);
+    at.slice(0, 8).forEach((o, k) => {
+      const cx = x + sw / 2 + (k - (Math.min(at.length, 8) - 1) / 2) * 7;
+      s += `<circle cx="${cx}" cy="-10" r="2.6" fill="#c7c7cc"><title>${esc(o.x.short)}</title></circle>`;
+    });
+  }
+  s += `</svg>`;
+  const cap = mine === null ? `${others.length} others pull this lever` : `${esc(S.steps[mine])} · step ${mine + 1} of ${n}`;
+  return `<div class="vis">${s}<div class="vcap">${cap}</div></div>`;
+}
+
+function axis(S, mine, others, v, key) {
+  const W = 300, L = S.scale === 'log' ? Math.log10 : (x) => x;
+  const lo = L(S.min), hi = L(S.max), X = (x) => ((L(x) - lo) / (hi - lo)) * W;
+  let s = `<svg viewBox="-6 -34 ${W + 12} 66" role="img"><line x1="0" x2="${W}" y1="0" y2="0" stroke="var(--hair)" stroke-width="1"/>`;
+  for (const [t, label] of S.ticks) s += `<line x1="${X(t)}" x2="${X(t)}" y1="-3" y2="3" stroke="var(--hair)"/><text x="${X(t)}" y="22" text-anchor="middle" font-size="11" fill="var(--light)">${esc(label)}</text>`;
+  const slots = {};
+  for (const o of others) {
+    const vals = Array.isArray(o.p) ? o.p : [o.p];
+    if (Array.isArray(o.p)) { s += `<line x1="${X(o.p[0])}" x2="${X(o.p[1])}" y1="0" y2="0" stroke="#c7c7cc" stroke-width="5" stroke-linecap="round"><title>${esc(o.x.short)}</title></line>`; continue; }
+    const key = Math.round(X(vals[0]) / 6); const k = slots[key] = (slots[key] || 0) + 1;
+    s += `<circle cx="${X(vals[0])}" cy="${-(k - 1) * 7}" r="3" fill="#c7c7cc"><title>${esc(o.x.short)}</title></circle>`;
+  }
+  if (mine !== null) {
+    if (Array.isArray(mine)) s += `<line x1="${X(mine[0])}" x2="${X(mine[1])}" y1="0" y2="0" stroke="var(--blue)" stroke-width="8" stroke-linecap="round"/>`;
+    else s += `<circle cx="${X(mine)}" cy="0" r="6.5" fill="var(--blue)" stroke="#fff" stroke-width="2"/>`;
+  }
+  s += `</svg>`;
+  let cap = `${others.length} others shown in gray`;
+  if (mine !== null && !Array.isArray(mine) && others.length) {
+    const nums = others.filter((o) => !Array.isArray(o.p)).map((o) => o.p);
+    const stricter = S.lowerIsStricter ? nums.filter((p) => p < mine).length : nums.filter((p) => p > mine).length;
+    const same = nums.filter((p) => p === mine).length;
+    if (key !== 'covered') cap = stricter === 0 ? (same ? `Tied for the strictest of ${nums.length + 1}` : `The strictest of ${nums.length + 1}`) : `${stricter} of ${nums.length + 1} go further`;
+  }
+  return `<div class="vis">${s}<div class="vcap">${cap}</div></div>`;
+}
+
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest('select[data-i]'); if (!sel) return;
+  picks[+sel.dataset.i] = sel.value; render();
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'add') { const next = D.docs.find((x) => !picks.includes(x.id)); if (next) picks.push(next.id); render(); }
+  else if (b.dataset.act === 'rm') { picks.splice(+b.dataset.i, 1); render(); }
+  else if (b.hasAttribute('data-more')) { const box = b.parentElement; box.querySelectorAll('.q.hidden').forEach((q) => q.classList.remove('hidden')); b.remove(); }
+});
+const pk = $('#picker');
+new IntersectionObserver(([en]) => pk.classList.toggle('stuck', en.intersectionRatio < 1), { threshold: [1], rootMargin: '-1px 0px 0px 0px' }).observe(pk);
+addEventListener('resize', () => { if (D) render(); });
+</script>
+</body>
+</html>
