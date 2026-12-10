@@ -67,4 +67,4 @@ Merging doesn't change the live site. The deploy below does.
 
 ## Going live
 
-Once a change is merged into `main`, run `./deploy-website.sh` from the ops repo (github.com/sunlitfutures/ops). It copies `public/` to the Sunlit app server.
+Once a change is merged into `main`, run `./deploy-website.sh` from the hub repo's `ops/` folder. It copies `public/` to the Sunlit app server.
