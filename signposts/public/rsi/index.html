@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Containing RSI</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --ink: #1d1d1f; --ink2: #424245; --gray: #6e6e73; --light: #86868b; --hair: #d2d2d7; --soft: #f5f5f7; --track: #e8e8ed;
+    --blue: #0071e3; --link: #0066cc; --ease: cubic-bezier(.25,.1,.25,1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { color: var(--ink); font: 400 17px/1.47 var(--font); letter-spacing: -0.022em; -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: var(--font); }
+  .page { max-width: 980px; margin: 0 auto; padding: 0 22px 96px; }
+
+  .hero { padding: 64px 0 40px; text-align: center; }
+  h1 { font-size: 56px; line-height: 1.07; font-weight: 600; letter-spacing: -0.028em; margin: 0; }
+  .sub { font-size: 21px; line-height: 1.38; color: var(--gray); letter-spacing: -0.02em; margin: 12px 0 0; }
+
+  .picker { position: sticky; top: 0; z-index: 5; margin: 0 -22px; padding: 12px 22px; background: rgba(255,255,255,.88); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s var(--ease); }
+  .picker.stuck { box-shadow: 0 1px 0 var(--hair); }
+  .cols { display: grid; column-gap: 32px; margin: 0 auto; }
+  .cols.n1 { grid-template-columns: minmax(0, 480px); justify-content: center; }
+  .cols.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pick { text-align: center; min-width: 0; }
+  .sel { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font: 600 19px/1.3 var(--font); letter-spacing: -0.02em; padding: 4px 10px; border-radius: 10px; transition: background .2s var(--ease); }
+  .sel:hover { background: var(--soft); }
+  .sel .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sel .chev { width: 7px; height: 7px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateY(-2px) rotate(45deg); flex: none; }
+  .sel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+
+  .head { text-align: center; padding: 14px 0 0; font-size: 14px; color: var(--gray); letter-spacing: -0.01em; }
+  .head .acts { margin-top: 6px; display: flex; gap: 16px; justify-content: center; }
+  .head button { font-size: 14px; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; }
+  .head button:hover { text-decoration: underline; }
+
+  .group { margin-top: 80px; }
+  .group h2 { font-size: 28px; line-height: 1.14; font-weight: 600; letter-spacing: -0.022em; margin: 0 0 8px; padding-bottom: 16px; border-bottom: 1px solid var(--hair); }
+  .lever { padding: 40px 0 0; }
+  .lname { text-align: center; font-size: 14px; font-weight: 600; color: var(--light); letter-spacing: -0.01em; margin-bottom: 10px; }
+
+  .cell { text-align: center; min-width: 0; }
+  .big { font-size: 44px; line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .big.dash { color: var(--hair); }
+  .big.unread { font-size: 17px; line-height: 48px; font-weight: 400; color: var(--light); letter-spacing: -0.02em; }
+  .vis { margin: 18px auto 0; max-width: 260px; }
+  .vis svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .vis svg text { font-family: var(--font); }
+
+  .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+  .lever.open .more { grid-template-rows: 1fr; }
+  .more > div { overflow: hidden; }
+  .more .cell { padding-top: 22px; opacity: 0; transform: translateY(-4px); transition: opacity .25s var(--ease), transform .3s var(--ease); }
+  .lever.open .more .cell { opacity: 1; transform: none; transition-delay: .08s; }
+  .desc { font-size: 13px; color: var(--light); max-width: 380px; margin: 0 auto 14px; line-height: 1.4; }
+  .short { font-size: 17px; line-height: 1.35; font-weight: 600; max-width: 380px; margin: 0 auto; }
+  .detail { font-size: 15px; line-height: 1.45; color: var(--gray); max-width: 380px; margin: 6px auto 0; letter-spacing: -0.015em; }
+  .rank { font-size: 13px; color: var(--light); margin-top: 10px; }
+  .q { max-width: 400px; margin: 16px auto 0; text-align: left; background: var(--soft); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.5; color: var(--ink2); letter-spacing: -0.01em; }
+  .q + .q { margin-top: 8px; }
+  .q b { display: block; font-size: 12px; font-weight: 600; color: var(--light); margin-bottom: 4px; letter-spacing: 0; }
+  .src { font-size: 14px; margin-top: 12px; }
+
+  .toggle { display: flex; justify-content: center; padding: 16px 0 0; }
+  .plus { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--soft); cursor: pointer; position: relative; transition: background .2s var(--ease), transform .35s var(--ease); }
+  .plus:hover { background: var(--track); }
+  .plus::before, .plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.6px; background: var(--ink2); border-radius: 1px; transform: translate(-50%, -50%); }
+  .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .lever.open .plus { transform: rotate(45deg); }
+
+  .foot { margin-top: 96px; text-align: center; font-size: 12px; color: var(--light); }
+
+  @media (max-width: 734px) {
+    .hero { padding: 40px 0 28px; }
+    h1 { font-size: 40px; }
+    .sub { font-size: 19px; }
+    .big { font-size: 40px; }
+    .cols { column-gap: 16px; }
+    .cols.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols.n2 .big, .cols.n3 .big { font-size: 28px; }
+    .cols.n2 .short, .cols.n3 .short { font-size: 15px; }
+    .sel { font-size: 17px; }
+    .group { margin-top: 64px; }
+    .group h2 { font-size: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .more, .more .cell, .plus { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <h1>Containing RSI.</h1>
+    <p class="sub">Every serious proposal, lever by lever.</p>
+  </section>
+  <div class="picker" id="picker"><div class="cols" id="pcols"></div></div>
+  <div class="cols" id="hcols"></div>
+  <div id="body"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const GROUPS = { scope: 'Scope', see: 'See it', slow: 'Slow it', stop: 'Stop it' };
+const KIND = { law: 'Law', exec: 'Executive order', bill: 'Bill', draft: 'Draft bill', framework: 'Framework', proposal: 'Proposal' };
+let D, picks = [];
+const open = new Set();
+const narrow = () => matchMedia('(max-width: 734px)').matches;
+
+fetch('data.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+  D = d;
+  const h = decodeURIComponent(location.hash.slice(1)).split(',').filter((id) => D.docs.some((x) => x.id === id));
+  picks = h.length ? h.slice(0, 3) : ['ca-sb27'];
+  render();
+  $('#foot').textContent = `As of ${D.asOf}. Gray marks are the other proposals.`;
+});
+
+const doc = (id) => D.docs.find((x) => x.id === id);
+const options = (cur) => D.groups.map(([g, name]) => `<optgroup label="${esc(name)}">${D.docs.filter((x) => x.g === g).map((x) => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.short)}</option>`).join('')}</optgroup>`).join('');
+
+function render() {
+  location.replace('#' + picks.join(','));
+  const max = narrow() ? 2 : 3;
+  if (picks.length > max) picks = picks.slice(0, max);
+  const n = picks.length, cls = `cols n${n}`;
+  $('#pcols').className = cls; $('#hcols').className = cls;
+  $('#pcols').innerHTML = picks.map((id, i) => `<div class="pick"><span class="sel"><span class="lbl">${esc(doc(id).short)}</span><span class="chev"></span><select data-i="${i}" aria-label="Choose a proposal">${options(id)}</select></span></div>`).join('');
+  $('#hcols').innerHTML = picks.map((id, i) => {
+    const d = doc(id), acts = [];
+    if (i === n - 1 && n < max) acts.push(`<button data-act="add">Compare</button>`);
+    if (n > 1) acts.push(`<button data-act="rm" data-i="${i}">Remove</button>`);
+    return `<div class="head">${esc(KIND[d.kind])} · ${esc(d.where)}${d.url ? ` · <a href="${esc(d.url)}" target="_blank" rel="noopener">Source</a>` : ''}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}</div>`;
+  }).join('');
+  let html = '', last = null;
+  for (const L of D.levers) {
+    if (L.g !== last) { if (last) html += '</section>'; html += `<section class="group"><h2>${esc(GROUPS[L.g])}</h2>`; last = L.g; }
+    const any = picks.some((id) => { const v = doc(id).cells[L.key]; return v && (v.short || v.note || v.quotes); });
+    html += `<div class="lever${open.has(L.key) ? ' open' : ''}" data-k="${L.key}"><div class="lname">${esc(L.name)}</div>`;
+    html += `<div class="${cls}">${picks.map((id) => topCell(doc(id), L)).join('')}</div>`;
+    html += `<div class="more"><div><div class="${cls}">${picks.map((id) => moreCell(doc(id), L)).join('')}</div></div></div>`;
+    html += `<div class="toggle"${any ? '' : ' style="visibility:hidden"'}><button class="plus" aria-label="More about ${esc(L.name)}" aria-expanded="${open.has(L.key)}"${any ? '' : ' tabindex="-1"'}></button></div>`;
+    html += `</div>`;
+  }
+  $('#body').innerHTML = html + '</section>';
+}
+
+function topCell(d, L) {
+  const v = d.cells[L.key];
+  if (v && v.unread) return `<div class="cell"><div class="big unread">Not read yet</div></div>`;
+  return `<div class="cell"><div class="big${v && v.big ? '' : ' dash'}">${v && v.big ? esc(v.big) : '–'}</div>${vis(d, L, v)}</div>`;
+}
+
+function moreCell(d, L) {
+  const v = d.cells[L.key] || {};
+  let h = `<div class="cell"><div class="desc">${esc(L.desc)}</div>`;
+  if (v.short) h += `<div class="short">${esc(v.short)}</div>`;
+  else if (!v.unread) h += `<div class="short">${v.note ? '' : 'Says nothing on this.'}</div>`;
+  if (v.detail || v.note) h += `<div class="detail">${esc(v.detail || v.note)}</div>`;
+  const r = rank(d, L, v); if (r) h += `<div class="rank">${esc(r)}</div>`;
+  (v.quotes || []).slice(0, 1).forEach((q) => { h += `<div class="q"><b>${esc(q.sec)}</b>${esc(q.text)}</div>`; });
+  return h + '</div>';
+}
+
+function others(d, L) { return D.docs.filter((x) => x.id !== d.id).map((x) => ({ x, p: x.cells[L.key] && x.cells[L.key].pos })).filter((o) => o.p !== undefined && o.p !== null); }
+
+function rank(d, L, v) {
+  if (v.pos === undefined || L.key === 'covered') return '';
+  const os = others(d, L), S = L.vis;
+  if (S.type === 'ladder') { const f = os.filter((o) => o.p > v.pos).length; return `${S.steps[v.pos]}, level ${v.pos + 1} of ${S.steps.length}. ${f ? `${f} of ${os.length} others go further.` : `None of the ${os.length} others go further.`}`; }
+  if (Array.isArray(v.pos)) return '';
+  const nums = os.filter((o) => !Array.isArray(o.p)).map((o) => o.p);
+  const further = S.lowerIsStricter ? nums.filter((p) => p < v.pos).length : nums.filter((p) => p > v.pos).length;
+  return further ? `${further} of ${nums.length} others go further.` : `None of the ${nums.length} others go further.`;
+}
+
+// Where this proposal sits among the others: gray marks are the rest, blue is this one.
+function vis(d, L, v) {
+  const S = L.vis; if (!S) return '';
+  const os = others(d, L), mine = v && v.pos !== undefined ? v.pos : null;
+  return S.type === 'ladder' ? ladder(S, mine, os) : axis(S, mine, os);
+}
+
+function ladder(S, mine, os) {
+  const n = S.steps.length, W = 260, gap = 4, sw = (W - gap * (n - 1)) / n;
+  let s = `<svg viewBox="0 -14 ${W} 22" aria-hidden="true">`;
+  for (let i = 0; i < n; i++) {
+    const x = i * (sw + gap), on = mine !== null && mine > 0 && i <= mine;
+    s += `<rect x="${x}" y="0" width="${sw}" height="5" rx="2.5" fill="${on ? 'var(--blue)' : 'var(--track)'}" opacity="${on && i < mine ? .45 : 1}"/>`;
+    const at = os.filter((o) => o.p === i).slice(0, 7);
+    at.forEach((o, k) => { s += `<circle cx="${x + sw / 2 + (k - (at.length - 1) / 2) * 6}" cy="-7" r="2.2" fill="#c7c7cc"><title>${esc(o.x.short)}</title></circle>`; });
+  }
+  return `<div class="vis">${s}</svg></div>`;
+}
+
+function axis(S, mine, os) {
+  const W = 260, f = S.scale === 'log' ? Math.log10 : (x) => x, lo = f(S.min), hi = f(S.max), X = (x) => ((f(x) - lo) / (hi - lo)) * W;
+  let s = `<svg viewBox="-8 -26 ${W + 16} 48" aria-hidden="true"><line x1="0" x2="${W}" y1="0" y2="0" stroke="var(--track)" stroke-width="2" stroke-linecap="round"/>`;
+  for (const [t, label] of S.ticks) s += `<text x="${X(t)}" y="17" text-anchor="middle" font-size="10" fill="var(--light)">${esc(label)}</text>`;
+  const slots = {};
+  for (const o of os) {
+    if (Array.isArray(o.p)) { s += `<line x1="${X(o.p[0])}" x2="${X(o.p[1])}" y1="0" y2="0" stroke="#c7c7cc" stroke-width="4" stroke-linecap="round"/>`; continue; }
+    const k = slots[Math.round(X(o.p) / 5)] = (slots[Math.round(X(o.p) / 5)] || 0) + 1;
+    s += `<circle cx="${X(o.p)}" cy="${-(k - 1) * 5.5}" r="2.4" fill="#c7c7cc"><title>${esc(o.x.short)}</title></circle>`;
+  }
+  if (mine !== null) s += Array.isArray(mine) ? `<line x1="${X(mine[0])}" x2="${X(mine[1])}" y1="0" y2="0" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>` : `<circle cx="${X(mine)}" cy="0" r="5.5" fill="var(--blue)" stroke="#fff" stroke-width="2"/>`;
+  return `<div class="vis">${s}</svg></div>`;
+}
+
+document.addEventListener('change', (e) => { const sel = e.target.closest('select[data-i]'); if (sel) { picks[+sel.dataset.i] = sel.value; render(); } });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'add') { const next = D.docs.find((x) => !picks.includes(x.id)); if (next) picks.push(next.id); render(); }
+  else if (b.dataset.act === 'rm') { picks.splice(+b.dataset.i, 1); render(); }
+  else if (b.classList.contains('plus')) {
+    const lv = b.closest('.lever'), k = lv.dataset.k;
+    open.has(k) ? open.delete(k) : open.add(k);
+    lv.classList.toggle('open'); b.setAttribute('aria-expanded', lv.classList.contains('open'));
+  }
+});
+const pk = $('#picker');
+new IntersectionObserver(([en]) => pk.classList.toggle('stuck', en.intersectionRatio < 1), { threshold: [1], rootMargin: '-1px 0px 0px 0px' }).observe(pk);
+let lastNarrow = narrow();
+addEventListener('resize', () => { if (D && narrow() !== lastNarrow) { lastNarrow = narrow(); render(); } });
+</script>
+</body>
+</html>
